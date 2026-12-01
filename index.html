@@ -160,12 +160,26 @@
     /* Sidebar */
     .sidebar {
       width: 424px; min-width: 380px; background: var(--bg); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; z-index: 1080;
+      display: flex; flex-direction: column; z-index: 1080; position: relative;
       transition: width .28s cubic-bezier(.22,1,.36,1), min-width .28s cubic-bezier(.22,1,.36,1), transform .28s ease;
     }
-    body.view-fullmap .sidebar { width: 0; min-width: 0; border-right: none; overflow: hidden; }
+    body.view-fullmap .sidebar,
+    body.sidebar-collapsed .sidebar { width: 0; min-width: 0; border-right: none; overflow: hidden; }
     body.view-grid .sidebar { width: 100%; min-width: 100%; border-right: none; }
     body.view-grid .atlas-stage { display: none; }
+
+    /* Collapsible Left Sidebar Handle (Desktop) */
+    .sidebar-rail-btn {
+      position: absolute; top: 50%; left: 0; transform: translateY(-50%); z-index: 620;
+      width: 24px; height: 58px; border-radius: 0 12px 12px 0;
+      border: 1px solid var(--border); border-left: none;
+      background: var(--surface-glass); backdrop-filter: blur(12px);
+      color: var(--primary); font-size: 14px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      display: grid; place-items: center; transition: .18s;
+    }
+    .sidebar-rail-btn:hover { background: var(--primary); color: #fff; width: 28px; }
+    body.view-grid .sidebar-rail-btn { display: none; }
 
     .mode-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
@@ -349,9 +363,10 @@
     @keyframes dashFlow { to { stroke-dashoffset: -400; } }
 
     /* SVG Markers & Photo Bubbles */
-    .pin-node { cursor: pointer; transition: opacity .2s ease; }
+    .pin-node { cursor: pointer; pointer-events: all; transition: opacity .2s ease; }
     .pin-ring { transition: transform .16s ease; }
-    .pin-node:hover .pin-ring { transform: scale(1.18); }
+    .pin-node:hover .pin-ring { transform: scale(1.16); }
+    .pin-hit { fill: transparent; pointer-events: all; cursor: pointer; }
     .pin-stem {
       stroke: #F5B041;
       stroke-width: 1.5;
@@ -445,7 +460,8 @@
       body.drawer-open .atlas-hud-bar,
       body.drawer-open .map-actions { right: 476px; }
       body.drawer-open .journey-bar {
-        left: calc((100% - 460px) / 2);
+        left: 16px;
+        transform: none;
         max-width: calc(100% - 548px);
       }
     }
@@ -464,23 +480,34 @@
     .hud-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
     .hud-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
-    /* Utility Popover Card */
+    /* Utility & Cluster Group Picker Popover */
     .util-popover {
-      position: fixed; z-index: 1250; display: none;
+      position: fixed; z-index: 1260; display: none;
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; box-shadow: var(--shadow-lg); width: 280px;
+      padding: 15px; box-shadow: var(--shadow-lg); width: 310px; max-width: calc(100vw - 24px);
+      max-height: 70vh; overflow-y: auto;
     }
     .util-popover.open { display: block; }
     .util-pop-close {
-      position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
-      border: none; background: var(--surface-alt); color: var(--muted); cursor: pointer; font-size: 12px;
+      position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: var(--surface-alt); color: var(--muted); cursor: pointer; font-size: 13px;
+      display: grid; place-items: center;
     }
+    .cluster-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .cluster-row {
+      display: flex; align-items: center; gap: 10px; padding: 7px 8px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
+      cursor: pointer; text-align: left; font-family: inherit; color: var(--text); transition: .15s;
+    }
+    .cluster-row:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .cluster-row img { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; flex-shrink: 0; background: var(--surface-alt); }
+    .cluster-row-ico { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
 
     /* ─── Detail Slide-Over Drawer ─── */
     .drawer {
       position: fixed; top: var(--topbar-h); right: 0; bottom: 0; width: 460px; max-width: 100vw;
       background: var(--bg); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
-      z-index: 1150; transform: translateX(105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
+      z-index: 1250; transform: translateX(105%); transition: transform .28s cubic-bezier(.22,1,.36,1);
       display: flex; flex-direction: column;
     }
     .drawer.open { transform: translateX(0); }
@@ -550,11 +577,12 @@
 
     /* Mobile Toggle */
     .mobile-toggle {
-      display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 1120;
+      display: none; position: fixed; bottom: 68px; left: 14px; z-index: 1120;
       background: linear-gradient(135deg, #003D4A, #005F73); color: #fff; border: none; border-radius: 999px;
-      padding: 11px 20px; font-size: 13px; font-weight: 800; font-family: inherit;
+      padding: 11px 18px; font-size: 13px; font-weight: 800; font-family: inherit;
       box-shadow: var(--shadow-lg); cursor: pointer;
     }
+    body.drawer-open .mobile-toggle { display: none !important; }
 
     @media (max-width: 1180px) {
       .play-btn span { display: none; }
@@ -564,18 +592,28 @@
       .view-switch { display: none; }
     }
     @media (max-width: 900px) {
+      .sidebar-rail-btn { display: none; }
       .sidebar {
-        position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0; width: 100%; min-width: 0;
+        position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0; width: 100% !important; min-width: 0 !important;
         transform: translateY(100%); z-index: 1080;
       }
       .sidebar.mobile-open { transform: translateY(0); }
-      .cards-list { padding-bottom: 104px; }
+      .cards-list { padding-bottom: 110px; }
       .drawer { width: 100%; }
       .mobile-toggle { display: inline-flex; align-items: center; gap: 7px; }
       .atlas-badge { display: none; }
       .atlas-hud-bar { top: 10px; left: 10px; right: 10px; }
-      .journey-bar { bottom: 14px; max-width: calc(100vw - 24px); }
-      .map-actions { bottom: 72px; right: 12px; }
+      .map-layers {
+        width: 100%; flex-wrap: nowrap; justify-content: flex-start;
+        overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+      }
+      .map-layers::-webkit-scrollbar { display: none; }
+      .journey-bar { bottom: 12px; max-width: calc(100vw - 24px); }
+      .map-actions { bottom: 68px; right: 12px; }
+      .util-popover.open {
+        left: 12px !important; right: 12px !important; bottom: 14px !important; top: auto !important;
+        width: auto !important; max-width: none !important; max-height: 58vh;
+      }
     }
     @media (max-width: 680px) {
       :root { --topbar-h: 112px; }
@@ -657,6 +695,7 @@
 
     <!-- Pure Vector 14-Region Uzbekistan Atlas -->
     <section class="atlas-stage" id="atlasStage">
+      <button class="sidebar-rail-btn" id="sidebarRailBtn" title="Toggle sidebar">‹</button>
       <svg id="atlasSvg" role="img" aria-label="Interactive 14-Region Vector Map of Uzbekistan"></svg>
 
       <div class="atlas-hud-bar">
@@ -937,6 +976,7 @@
 
     const zoom = d3.zoom()
       .scaleExtent([1, 40])
+      .clickDistance(6)
       .on('zoom', (ev) => {
         state.transform = ev.transform;
         gRoot.attr('transform', ev.transform);
@@ -1224,7 +1264,7 @@
       clusters.forEach(cl => {
         if (!cl.single) {
           const g = gPins.append('g')
-            .attr('class', 'pin-node')
+            .attr('class', 'pin-node pin-cluster')
             .attr('data-x', cl.x).attr('data-y', cl.y)
             .attr('transform', `translate(${cl.x},${cl.y}) scale(${inv})`)
             .on('mousemove', (ev) => {
@@ -1239,15 +1279,17 @@
             .on('click', (ev) => {
               ev.stopPropagation();
               hideHud();
-              zoomToPoint(cl.x, cl.y, Math.min(18, k * 2.5));
+              handleClusterClick(ev, cl);
             });
 
           const ring = g.append('g').attr('class', 'pin-ring');
+          ring.append('circle').attr('class', 'pin-hit').attr('r', 26);
           ring.append('circle').attr('r', 20).attr('fill', 'rgba(0,95,115,0.22)');
-          ring.append('circle').attr('r', 15).attr('fill', '#005F73').attr('stroke', '#fff').attr('stroke-width', 2.4);
+          ring.append('circle').attr('r', 15.5).attr('fill', '#005F73').attr('stroke', '#fff').attr('stroke-width', 2.4);
           ring.append('text')
             .attr('text-anchor', 'middle').attr('dy', '0.36em')
             .attr('fill', '#fff').attr('font-size', '11.5px').attr('font-weight', '800')
+            .style('pointer-events', 'none')
             .text(cl.items.length);
           return;
         }
@@ -1261,7 +1303,7 @@
           const isSel = state.selectedId === p.id;
 
           const g = gPins.append('g')
-            .attr('class', 'pin-node')
+            .attr('class', 'pin-node pin-place')
             .attr('data-x', it.x).attr('data-y', it.y)
             .attr('transform', `translate(${it.x},${it.y}) scale(${inv})`)
             .on('mousemove', (ev) => {
@@ -1284,6 +1326,7 @@
 
           const ring = g.append('g').attr('class', 'pin-ring');
           const r = isSel ? 20 : 16;
+          ring.append('circle').attr('class', 'pin-hit').attr('r', 24);
           if (isSel) ring.append('circle').attr('r', 26).attr('fill', 'rgba(232,150,0,0.30)');
           ring.append('circle').attr('r', r + 2.5).attr('fill', isSel ? '#F59E0B' : cat.color).attr('stroke', '#fff').attr('stroke-width', 2);
           if (img) {
@@ -1291,15 +1334,16 @@
               .attr('href', img)
               .attr('x', -r).attr('y', -r).attr('width', r * 2).attr('height', r * 2)
               .attr('preserveAspectRatio', 'xMidYMid slice')
-              .attr('clip-path', 'url(#pinCircleClip)');
+              .attr('clip-path', 'url(#pinCircleClip)')
+              .style('pointer-events', 'none');
           } else {
-            ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '13px').text(cat.icon);
+            ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '13px').style('pointer-events', 'none').text(cat.icon);
           }
         } else {
           const u = it.data;
           const meta = UTIL_KINDS[u.kind] || UTIL_KINDS.wc;
           const g = gPins.append('g')
-            .attr('class', 'pin-node')
+            .attr('class', 'pin-node pin-util')
             .attr('data-x', it.x).attr('data-y', it.y)
             .attr('transform', `translate(${it.x},${it.y}) scale(${inv})`)
             .on('mousemove', (ev) => {
@@ -1316,8 +1360,9 @@
             });
 
           const ring = g.append('g').attr('class', 'pin-ring');
-          ring.append('circle').attr('r', 12.5).attr('fill', meta.color).attr('stroke', '#fff').attr('stroke-width', 2);
-          ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '11px').text(meta.icon);
+          ring.append('circle').attr('class', 'pin-hit').attr('r', 22);
+          ring.append('circle').attr('r', 13).attr('fill', meta.color).attr('stroke', '#fff').attr('stroke-width', 2);
+          ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '11px').style('pointer-events', 'none').text(meta.icon);
         }
       });
     }
@@ -1366,11 +1411,91 @@
       }
     }
 
-    function zoomToPoint(x, y, targetK) {
-      const tx = stageW / 2 - x * targetK;
+    function zoomToPoint(x, y, targetK, offsetX = 0) {
+      const tx = (stageW / 2 - offsetX) - x * targetK;
       const ty = stageH / 2 - y * targetK;
       svg.transition().duration(680).ease(d3.easeCubicOut)
         .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(targetK));
+    }
+
+    // ─── Smart Cluster Click: Zoom Tightly + Open Selectable Group Picker! ───
+    function handleClusterClick(ev, cl) {
+      const xs = cl.items.map(i => i.x);
+      const ys = cl.items.map(i => i.y);
+      const spanX = Math.max(...xs) - Math.min(...xs);
+      const spanY = Math.max(...ys) - Math.min(...ys);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+
+      // Always zoom straight past cluster threshold (>= 6.5x) so individual photo pins burst open immediately!
+      const fitK = (spanX > 1 || spanY > 1)
+        ? Math.min(20, Math.max(6.8, 0.55 / Math.max(spanX / stageW, spanY / stageH)))
+        : Math.max(8, (state.transform.k || 1) * 3);
+      zoomToPoint(cx, cy, fitK);
+
+      // ALSO open a crisp interactive Group Picker card so the user can directly click ANY place in the group right away!
+      openClusterPopover(ev, cl.items);
+    }
+
+    function openClusterPopover(ev, items) {
+      const sorted = [...items].sort((a, b) => (a.type === 'place' ? 0 : 1) - (b.type === 'place' ? 0 : 1));
+      const pCnt = sorted.filter(i => i.type === 'place').length;
+      const uCnt = sorted.length - pCnt;
+
+      utilPop.innerHTML = `
+        <button class="util-pop-close" onclick="closeUtilPopover()">✕</button>
+        <div style="font-weight:800;font-size:14.5px;padding-right:26px">
+          📍 ${sorted.length} ${t('found')}
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">
+          ${pCnt ? `🏔 ${pCnt} ${t('statsPlaces')}` : ''}${pCnt && uCnt ? ' · ' : ''}${uCnt ? `🚻 ${uCnt} ${t('statsUtils')}` : ''}
+        </div>
+        <div class="cluster-list">
+          ${sorted.map((it, idx) => {
+            if (it.type === 'place') {
+              const p = it.data;
+              const loc = localizedPlace(p);
+              const cat = CATEGORIES[(p.type || '').toLowerCase()] || { icon: '📍', color: '#005F73', uz: p.type, ru: p.type, en: p.type };
+              const img = (p.images && p.images[0]) || '';
+              return `
+                <button class="cluster-row" data-cl-idx="${idx}">
+                  ${img ? `<img src="${img}" alt="" />` : `<div class="cluster-row-ico" style="background:${cat.color}20">${cat.icon}</div>`}
+                  <div style="min-width:0;flex:1">
+                    <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(loc.name)}</div>
+                    <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cat.icon} ${cat[state.lang]} · ${escapeHtml(loc.address || getRegionName(p._iso))}</div>
+                  </div>
+                  <span style="color:var(--primary);font-weight:800">›</span>
+                </button>`;
+            }
+            const u = it.data;
+            const meta = UTIL_KINDS[u.kind] || UTIL_KINDS.wc;
+            return `
+              <button class="cluster-row" data-cl-idx="${idx}">
+                <div class="cluster-row-ico" style="background:${meta.color}20;color:${meta.color}">${meta.icon}</div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.name)}</div>
+                  <div style="font-size:11px;color:var(--muted)">${formatUtilPrice(u)} · ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</div>
+                </div>
+                <span style="color:var(--primary);font-weight:800">›</span>
+              </button>`;
+          }).join('')}
+        </div>
+      `;
+
+      utilPop.querySelectorAll('[data-cl-idx]').forEach(btn => {
+        btn.onclick = (clickEv) => {
+          const item = sorted[Number(btn.dataset.clIdx)];
+          closeUtilPopover();
+          if (item.type === 'place') selectPlace(item.data);
+          else openUtilPopover(clickEv, item.data);
+        };
+      });
+
+      const x = Math.min(window.innerWidth - 330, Math.max(16, (ev?.clientX || stageW / 2) + 18));
+      const y = Math.min(window.innerHeight - 360, Math.max(84, (ev?.clientY || stageH / 2) - 40));
+      utilPop.style.left = `${x}px`;
+      utilPop.style.top = `${y}px`;
+      utilPop.classList.add('open');
     }
 
     function focusRegion(feature) {
@@ -1582,7 +1707,9 @@
 
       if (state.geo && isValidCoord(p.lat, p.lon) && state.view !== 'grid') {
         const [px, py] = projection([Number(p.lon), Number(p.lat)]);
-        zoomToPoint(px, py, Math.max(state.transform.k, 5.5));
+        // Offset center left on desktop so selected pin sits cleanly in the visible map strip beside the 460px drawer!
+        const desktopOffset = window.innerWidth > 900 ? 210 : 0;
+        zoomToPoint(px, py, Math.max(state.transform.k, 6.5), desktopOffset);
         renderMapPins();
       }
 
@@ -1775,13 +1902,40 @@
       document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
     };
 
+    // Collapsible Left Sidebar rail button
+    const sidebarRailBtn = document.getElementById('sidebarRailBtn');
+    function syncSidebarRail() {
+      const collapsed = document.body.classList.contains('sidebar-collapsed') || document.body.classList.contains('view-fullmap');
+      sidebarRailBtn.textContent = collapsed ? '›' : '‹';
+      sidebarRailBtn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    }
+    sidebarRailBtn.onclick = () => {
+      if (document.body.classList.contains('view-fullmap')) {
+        state.view = 'split';
+        document.body.classList.remove('view-fullmap', 'sidebar-collapsed');
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'split'));
+      } else {
+        document.body.classList.toggle('sidebar-collapsed');
+      }
+      syncSidebarRail();
+      setTimeout(() => {
+        fitProjection();
+        if (state.regionIso !== 'all') {
+          const feat = state.geo && state.geo.features.find(f => f.properties.iso === state.regionIso);
+          if (feat) focusRegion(feat);
+        }
+      }, 310);
+    };
+
     document.querySelectorAll('.view-btn').forEach(btn => {
       btn.onclick = () => {
         state.view = btn.dataset.view;
         closeUtilPopover();
         document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.body.classList.remove('sidebar-collapsed');
         document.body.classList.toggle('view-fullmap', state.view === 'fullmap');
         document.body.classList.toggle('view-grid', state.view === 'grid');
+        syncSidebarRail();
         if (state.view !== 'grid') {
           setTimeout(() => {
             fitProjection();
