@@ -616,16 +616,18 @@
       }
     }
     @media (max-width: 680px) {
-      :root { --topbar-h: 112px; }
-      .topbar { flex-wrap: wrap; align-content: center; gap: 8px 10px; padding: 10px 14px; }
+      :root { --topbar-h: 98px; }
+      .topbar { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 8px 6px; padding: 8px 12px; }
+      .brand { gap: 7px; }
       .brand-text span { display: none; }
-      .brand-text h1 { font-size: 14.5px; }
-      .brand-icon { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
-      .topbar-right { order: 2; gap: 6px; }
-      .lang-btn { padding: 4px 7px; font-size: 11px; }
-      .icon-pill, .play-btn { width: 33px; height: 33px; }
+      .brand-text h1 { font-size: 13.5px; }
+      .brand-icon { width: 30px; height: 30px; font-size: 15px; border-radius: 9px; }
+      .topbar-right { order: 2; gap: 5px; margin-left: 0; }
+      .lang-btn { padding: 3.5px 6.5px; font-size: 10.5px; }
+      .icon-pill, .play-btn { width: 30px; height: 30px; font-size: 13px; }
       .search-wrap { order: 3; flex: 1 0 100%; max-width: none; }
-      .search-wrap input { height: 38px; font-size: 13px; }
+      .search-wrap input { height: 36px; font-size: 12.5px; }
+      .region-label { font-size: 9px; stroke-width: 2.5px; }
     }
   </style>
 </head>
@@ -974,18 +976,34 @@
     let pathGen = d3.geoPath().projection(projection);
     let stageW = 900, stageH = 650;
 
+    let zoomStartTransform = d3.zoomIdentity;
+    let zoomChanged = false;
     const zoom = d3.zoom()
       .scaleExtent([1, 40])
-      .clickDistance(6)
+      .clickDistance(8)
+      .on('start', () => {
+        zoomStartTransform = state.transform;
+        zoomChanged = false;
+      })
       .on('zoom', (ev) => {
-        state.transform = ev.transform;
-        gRoot.attr('transform', ev.transform);
+        const tr = ev.transform;
+        if (
+          Math.abs(tr.k - zoomStartTransform.k) > 0.001 ||
+          Math.abs(tr.x - zoomStartTransform.x) > 1.5 ||
+          Math.abs(tr.y - zoomStartTransform.y) > 1.5
+        ) {
+          zoomChanged = true;
+        }
+        state.transform = tr;
+        gRoot.attr('transform', tr);
         updateZoomAdaptiveElements(false);
       })
       .on('end', () => {
-        lastClusterBucket = -1;
-        renderMapPins();
-        updateZoomAdaptiveElements(true);
+        if (zoomChanged) {
+          lastClusterBucket = -1;
+          renderMapPins();
+          updateZoomAdaptiveElements(true);
+        }
       });
 
     svg.call(zoom);
