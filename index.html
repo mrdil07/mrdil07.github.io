@@ -414,6 +414,7 @@
       </div>
 
       <div class="map-actions">
+        <button class="fab-btn" id="styleBtn" title="Switch map style (Street / OSM / Satellite)">🛰</button>
         <button class="fab-btn" id="locateBtn" title="Mening joylashuvim">📍</button>
         <button class="fab-btn" id="resetViewBtn" title="O'zbekiston xaritasi">🇺🇿</button>
       </div>
@@ -504,14 +505,42 @@
       selectedId: null,
     };
 
-    // ─── Initialize Leaflet Map (CartoDB Voyager HD) ───
+    // ─── Initialize Leaflet Map (Free No-Key Basemaps: Esri Street / OSM / Satellite) ───
     const map = L.map('map', { zoomControl: false }).setView([41.2, 65.8], 6);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
-    }).addTo(map);
+
+    const BASEMAPS = [
+      {
+        id: 'street',
+        icon: '🗺',
+        title: 'Street Map',
+        layer: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Discover Uzbekistan',
+          maxZoom: 19,
+        }),
+      },
+      {
+        id: 'osm',
+        icon: '🧭',
+        title: 'OpenStreetMap',
+        layer: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19,
+        }),
+      },
+      {
+        id: 'satellite',
+        icon: '🛰',
+        title: 'Satellite HD',
+        layer: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Imagery &copy; Esri',
+          maxZoom: 19,
+        }),
+      },
+    ];
+    let basemapIdx = 0;
+    BASEMAPS[0].layer.addTo(map);
+    setTimeout(() => map.invalidateSize(), 250);
 
     const clusterGroup = L.markerClusterGroup({
       maxClusterRadius: 44,
@@ -717,7 +746,7 @@
       if (state.layers.places) {
         const items = state.mode === 'places' ? getFilteredPlaces() : state.places;
         items.forEach(p => {
-          if (!p.lat && !p.lon) return;
+          if (p.lat == null || p.lon == null || (p.lat === 0 && p.lon === 0)) return;
           const cat = CATEGORIES[(p.type || '').toLowerCase()] || { color: '#005F73', icon: '📍' };
           const loc = localizedPlace(p);
           const m = L.marker([p.lat, p.lon], { icon: makePinIcon(cat.color, cat.icon) });
@@ -913,6 +942,14 @@
       };
     });
 
+    document.getElementById('styleBtn').onclick = () => {
+      map.removeLayer(BASEMAPS[basemapIdx].layer);
+      basemapIdx = (basemapIdx + 1) % BASEMAPS.length;
+      BASEMAPS[basemapIdx].layer.addTo(map);
+      const next = BASEMAPS[(basemapIdx + 1) % BASEMAPS.length];
+      document.getElementById('styleBtn').textContent = next.icon;
+      document.getElementById('styleBtn').title = `Switch to ${next.title}`;
+    };
     document.getElementById('resetViewBtn').onclick = () => map.flyTo([41.2, 65.8], 6, { duration: 0.8 });
     document.getElementById('locateBtn').onclick = () => {
       if (!navigator.geolocation) return;
