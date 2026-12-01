@@ -352,6 +352,14 @@
     .pin-node { cursor: pointer; transition: opacity .2s ease; }
     .pin-ring { transition: transform .16s ease; }
     .pin-node:hover .pin-ring { transform: scale(1.18); }
+    .pin-stem {
+      stroke: #F5B041;
+      stroke-width: 1.5;
+      stroke-dasharray: 2.5 2.5;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.78;
+      pointer-events: none;
+    }
 
     /* Top-Left Studio Title Watermark + Active Region Breadcrumb */
     .atlas-badge {
@@ -643,6 +651,8 @@
         <div class="atlas-pill" id="atlasBreadcrumb">
           <span class="dot-live"></span>
           <span id="breadcrumbText">🇺🇿 O'zbekiston · 14 viloyat</span>
+          <span style="opacity:.45">·</span>
+          <span id="uzClock" style="font-variant-numeric:tabular-nums">🕒 --:--</span>
         </div>
       </div>
 
@@ -812,6 +822,30 @@
     };
 
     const t = k => (I18N[state.lang] || I18N.uz)[k] || k;
+    function getUzbekistanTime() {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        }).format(new Date());
+      } catch {
+        const d = new Date(Date.now() + 5 * 3600 * 1000);
+        return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}:${String(d.getUTCSeconds()).padStart(2, '0')}`;
+      }
+    }
+    function refreshUzClocks() {
+      const timeStr = getUzbekistanTime();
+      const clk = document.getElementById('uzClock');
+      if (clk) clk.textContent = `🕒 ${timeStr}`;
+      const wEl = document.getElementById('drawerWeather');
+      if (wEl && wEl.dataset.temp) {
+        wEl.textContent = `☀️ ${wEl.dataset.temp} · 🕒 ${timeStr}`;
+      }
+      const bEl = document.getElementById('bentoWeather');
+      if (bEl && bEl.dataset.temp) {
+        bEl.textContent = `${bEl.dataset.temp} · ${timeStr}`;
+      }
+    }
+    setInterval(refreshUzClocks, 1000);
     const escapeHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const isValidCoord = (lat, lon) => {
       const la = Number(lat), lo = Number(lon);
@@ -888,7 +922,7 @@
     let stageW = 900, stageH = 650;
 
     const zoom = d3.zoom()
-      .scaleExtent([1, 24])
+      .scaleExtent([1, 40])
       .on('zoom', (ev) => {
         state.transform = ev.transform;
         gRoot.attr('transform', ev.transform);
@@ -1130,10 +1164,48 @@
           }
         });
       } else {
-        rawItems.forEach(item => clusters.push({ single: true, item }));
+        // Collision-avoidance fan spread so nearby pins in a region NEVER overlap on top of each other!
+        const minDistPx = 44;
+        const placed = [];
+        // Sort places before utilities so photo pins claim prime inner spots
+        const sorted = [...rawItems].sort((a, b) => (a.type === 'place' ? 0 : 1) - (b.type === 'place' ? 0 : 1));
+        sorted.forEach(item => {
+          let sx = item.x * k;
+          let sy = item.y * k;
+          const origSx = sx, origSy = sy;
+          let tries = 0;
+          while (tries < 36 && placed.some(p => Math.hypot(p.sx - sx, p.sy - sy) < minDistPx)) {
+            tries++;
+            const angle = tries * 2.399963; // golden-angle spiral for organic even spacing
+            const radius = minDistPx * 0.62 * Math.sqrt(tries);
+            sx = origSx + Math.cos(angle) * radius;
+            sy = origSy + Math.sin(angle) * radius;
+          }
+          const dx = (sx - origSx) / k;
+          const dy = (sy - origSy) / k;
+          placed.push({ sx, sy });
+          clusters.push({
+            single: true,
+            item: { ...item, anchorX: item.x, anchorY: item.y, x: item.x + dx, y: item.y + dy, shifted: tries > 0 },
+          });
+        });
       }
 
       const inv = 1 / k;
+
+      // Draw subtle golden stems for fanned-out pins first (underneath bubbles)
+      clusters.forEach(cl => {
+        if (cl.single && cl.item.shifted) {
+          gPins.append('line')
+            .attr('class', 'pin-stem')
+            .attr('x1', cl.item.anchorX).attr('y1', cl.item.anchorY)
+            .attr('x2', cl.item.x).attr('y2', cl.item.y);
+          gPins.append('circle')
+            .attr('cx', cl.item.anchorX).attr('cy', cl.item.anchorY)
+            .attr('r', 2.4 * inv).attr('fill', '#F5B041').attr('opacity', 0.85)
+            .style('pointer-events', 'none');
+        }
+      });
 
       clusters.forEach(cl => {
         if (!cl.single) {
@@ -1300,11 +1372,12 @@
       hideHud();
 
       const [[x0, y0], [x1, y1]] = pathGen.bounds(feature);
-      const dx = Math.max(24, x1 - x0);
-      const dy = Math.max(24, y1 - y0);
+      const dx = Math.max(18, x1 - x0);
+      const dy = Math.max(18, y1 - y0);
       const cx = (x0 + x1) / 2;
       const cy = (y0 + y1) / 2;
-      const scale = Math.max(1.8, Math.min(12, 0.68 / Math.max(dx / stageW, dy / stageH)));
+      // Zoom generously so the chosen region fills ~86% of the canvas clearly!
+      const scale = Math.max(2.4, Math.min(22, 0.86 / Math.max(dx / stageW, dy / stageH)));
       const tx = stageW / 2 - scale * cx;
       const ty = stageH / 2 - scale * cy;
 
@@ -1510,11 +1583,12 @@
         .sort((a, b) => a.dist - b.dist)
         .slice(0, 5);
 
+      const localTime = getUzbekistanTime();
       document.getElementById('drawerBody').innerHTML = `
         <div class="drawer-hero">
           <img id="heroImg" src="${imgs[0] || ''}" alt="${escapeHtml(loc.name)}" onclick="openLightbox(this.src)" />
           <button class="drawer-close" onclick="closeDrawer()">✕</button>
-          <div class="drawer-weather" id="drawerWeather">🌡 ...</div>
+          <div class="drawer-weather" id="drawerWeather">🌡 ... · 🕒 ${localTime}</div>
         </div>
         ${imgs.length > 1 ? `<div class="drawer-thumbs">${imgs.map((src, i) =>
           `<img src="${src}" class="${i === 0 ? 'active' : ''}" onclick="swapHero(this, '${src}')" />`
@@ -1525,7 +1599,7 @@
           <div class="drawer-addr">📍 ${escapeHtml(loc.address || getRegionName(p._iso))}</div>
 
           <div class="bento-grid">
-            <div class="bento-card"><div class="bento-label">${t('weather')}</div><div class="bento-val" id="bentoWeather">...</div></div>
+            <div class="bento-card"><div class="bento-label">${t('weather')} · UZT</div><div class="bento-val" id="bentoWeather">... · ${localTime}</div></div>
             <div class="bento-card"><div class="bento-label">${t('price')}</div><div class="bento-val">${escapeHtml(loc.price || t('freeEntry'))}</div></div>
             <div class="bento-card"><div class="bento-label">${t('likes')}</div><div class="bento-val">❤ ${p.like_count || 0}</div></div>
             <div class="bento-card"><div class="bento-label">${t('category')}</div><div class="bento-val">${cat[state.lang]}</div></div>
@@ -1571,10 +1645,11 @@
           const w = await fetch(`${API}/weather?lat=${p.lat}&lon=${p.lon}`).then(r => r.json());
           if (typeof w.temp === 'number') {
             const label = `${Math.round(w.temp)}°C`;
+            const nowT = getUzbekistanTime();
             const wEl = document.getElementById('drawerWeather');
             const bEl = document.getElementById('bentoWeather');
-            if (wEl) wEl.textContent = `☀️ ${label}`;
-            if (bEl) bEl.textContent = label;
+            if (wEl) { wEl.dataset.temp = label; wEl.textContent = `☀️ ${label} · 🕒 ${nowT}`; }
+            if (bEl) { bEl.dataset.temp = label; bEl.textContent = `${label} · ${nowT}`; }
           }
         } catch {}
       }
@@ -1665,6 +1740,7 @@
 
         fitProjection();
         renderAll();
+        refreshUzClocks();
       } catch (err) {
         document.getElementById('liveStats').textContent = 'Connection error';
         console.error(err);
