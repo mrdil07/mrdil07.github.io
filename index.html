@@ -1,259 +1,448 @@
 <!doctype html>
-<html lang="uz">
+<html lang="uz" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5" />
-  <title>Discover Uzbekistan — Interaktiv Sayohat Xaritasi</title>
-  <meta name="description" content="O'zbekistonning 100+ eng go'zal turistik joylari, jonli ob-havo, WC/Tualet, Namozxona, Bankomat va Dorixonalar interaktiv xaritada." />
+  <title>Discover Uzbekistan — Interactive 14-Region Vector Travel Atlas</title>
+  <meta name="description" content="Explore Uzbekistan's 14 regions on an interactive vector atlas: 100+ destinations, Silk Road routes, live weather, WC/Restrooms, Prayer Rooms, ATMs, and Pharmacies." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <style>
     :root {
       --primary: #005F73;
       --primary-light: #0A9396;
       --primary-dark: #003D4A;
-      --primary-soft: #E8F4F5;
-      --accent: #EE9B00;
-      --accent-dark: #CA7E00;
-      --accent-soft: #FFF5E0;
-      --terracotta: #BB3E03;
-      --terracotta-soft: #FFE8DE;
-      --bg: #FAFAF7;
+      --primary-soft: #E6F4F5;
+      --accent: #E89600;
+      --accent-dark: #B97300;
+      --accent-soft: #FFF4DC;
+      --terracotta: #C2410C;
+      --bg: #F6F3EC;
+      --canvas-bg: #EFECE3;
+      --canvas-dot: rgba(0, 95, 115, 0.11);
       --surface: #FFFFFF;
-      --surface-alt: #F4F1EC;
-      --text: #1A1D1A;
-      --muted: #6B7280;
-      --border: #E5E7EB;
+      --surface-glass: rgba(255, 255, 255, 0.90);
+      --surface-alt: #F1EDE4;
+      --text: #151C1B;
+      --muted: #5F6C6A;
+      --border: rgba(15, 45, 50, 0.10);
+      --region-base: #DCEBE8;
+      --region-mid: #B6DBD7;
+      --region-rich: #88C6C2;
+      --region-stroke: #FFFFFF;
+      --region-hover: #0A9396;
+      --region-active: #005F73;
+      --region-label: #0F3B42;
+      --shadow-sm: 0 2px 10px rgba(8, 35, 40, .06);
+      --shadow-md: 0 12px 30px rgba(8, 35, 40, .11);
+      --shadow-lg: 0 24px 60px rgba(8, 35, 40, .18);
       --topbar-h: 68px;
       --radius-lg: 18px;
-      --radius-xl: 24px;
-      --shadow-sm: 0 2px 8px rgba(0,0,0,.06);
-      --shadow-md: 0 10px 28px rgba(0,0,0,.10);
-      --shadow-lg: 0 20px 50px rgba(0,0,0,.16);
+    }
+
+    [data-theme="dark"] {
+      --primary: #14B8A6;
+      --primary-light: #2DD4BF;
+      --primary-dark: #0B7C75;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --accent: #F5B041;
+      --accent-dark: #FBBF24;
+      --accent-soft: rgba(245, 176, 65, 0.16);
+      --terracotta: #FB7185;
+      --bg: #071318;
+      --canvas-bg: #050E12;
+      --canvas-dot: rgba(45, 212, 191, 0.12);
+      --surface: #0D1F26;
+      --surface-glass: rgba(13, 31, 38, 0.88);
+      --surface-alt: #132B34;
+      --text: #EEF7F6;
+      --muted: #8FA8A6;
+      --border: rgba(148, 210, 205, 0.14);
+      --region-base: #102B33;
+      --region-mid: #133B46;
+      --region-rich: #164E5B;
+      --region-stroke: rgba(45, 212, 191, 0.38);
+      --region-hover: #0F766E;
+      --region-active: #0E7490;
+      --region-label: #D5F3F0;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, .28);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, .42);
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, .62);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+    html, body {
+      height: 100%; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); overflow: hidden;
+      transition: background .25s ease, color .25s ease;
+    }
 
     /* ─── Top Glass Header ─── */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 1200;
-      background: rgba(255,255,255,0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 14px; padding: 0 20px;
+      display: flex; align-items: center; gap: 12px; padding: 0 18px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; flex-shrink: 0; cursor: pointer; }
     .brand-icon {
       width: 40px; height: 40px; border-radius: 13px;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
-      display: grid; place-items: center; color: #fff; font-size: 20px;
-      box-shadow: 0 6px 16px rgba(0,95,115,.28); position: relative;
+      background: linear-gradient(135deg, #003D4A, #0A9396);
+      display: grid; place-items: center; color: #fff; font-size: 19px;
+      box-shadow: 0 6px 18px rgba(0, 95, 115, .28); position: relative;
     }
     .brand-icon::after {
       content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
-      border-radius: 50%; background: var(--accent);
+      border-radius: 50%; background: #F5B041;
     }
-    .brand-text h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--primary-dark); line-height: 1.1; }
+    .brand-text h1 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); line-height: 1.1; }
     .brand-text span { font-size: 11px; font-weight: 600; color: var(--muted); }
 
-    .search-wrap {
-      flex: 1; max-width: 460px; position: relative;
-    }
+    .search-wrap { flex: 1; max-width: 390px; position: relative; }
     .search-wrap input {
-      width: 100%; height: 42px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--bg); padding: 0 38px 0 40px; font-size: 13.5px; font-weight: 500;
+      width: 100%; height: 40px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); padding: 0 36px 0 38px; font-size: 13px; font-weight: 500;
       font-family: inherit; color: var(--text); outline: none; transition: .2s;
     }
-    .search-wrap input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(0,95,115,.12); }
-    .search-wrap .s-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 15px; }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap input:focus { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .search-wrap .s-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 14px; }
     .search-wrap .s-clear {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--surface-alt);
-      color: var(--muted); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 12px;
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--surface-alt);
+      color: var(--muted); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 11px;
     }
 
-    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    /* Flexible Layout Switcher */
+    .view-switch {
+      display: flex; background: var(--surface-alt); padding: 3px; border-radius: 999px; border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-btn {
+      border: none; background: transparent; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit;
+      transition: .18s; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .view-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-pill {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); cursor: pointer; font-size: 15px;
+      display: grid; place-items: center; transition: .18s;
+    }
+    .icon-pill:hover { border-color: var(--primary); transform: scale(1.05); }
+
     .lang-switch {
       display: flex; background: var(--surface-alt); padding: 3px; border-radius: 999px; border: 1px solid var(--border);
     }
     .lang-btn {
-      border: none; background: transparent; padding: 5px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; transition: .18s;
+      border: none; background: transparent; padding: 5px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; transition: .18s;
     }
-    .lang-btn.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+    .lang-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
 
     .play-btn {
-      display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px;
-      border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff; text-decoration: none; font-size: 12.5px; font-weight: 700;
-      box-shadow: 0 6px 16px rgba(0,95,115,.25); transition: transform .15s;
+      display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+      border-radius: 999px; background: linear-gradient(135deg, #005F73, #0A9396);
+      color: #fff; text-decoration: none; font-size: 12px; font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 95, 115, .25); transition: transform .15s;
     }
     .play-btn:hover { transform: translateY(-1px); }
 
-    /* ─── Main Split Workspace ─── */
+    /* ─── Main Workspace ─── */
     .workspace {
       position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0;
-      display: flex;
+      display: flex; overflow: hidden;
     }
 
     /* Sidebar */
     .sidebar {
-      width: 436px; min-width: 390px; background: var(--bg); border-right: 1px solid var(--border);
+      width: 424px; min-width: 380px; background: var(--bg); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; z-index: 1080;
+      transition: width .28s cubic-bezier(.22,1,.36,1), min-width .28s cubic-bezier(.22,1,.36,1), transform .28s ease;
     }
+    body.view-fullmap .sidebar { width: 0; min-width: 0; border-right: none; overflow: hidden; }
+    body.view-grid .sidebar { width: 100%; min-width: 100%; border-right: none; }
+    body.view-grid .atlas-stage { display: none; }
+
     .mode-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      padding: 14px 16px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .mode-tab {
-      border: 1px solid var(--border); background: var(--bg); border-radius: 14px;
-      padding: 10px 12px; cursor: pointer; font-family: inherit;
+      border: 1px solid var(--border); background: var(--bg); border-radius: 13px;
+      padding: 9px 11px; cursor: pointer; font-family: inherit;
       display: flex; align-items: center; justify-content: center; gap: 7px;
-      font-size: 13px; font-weight: 700; color: var(--muted); transition: .2s;
+      font-size: 12.5px; font-weight: 700; color: var(--muted); transition: .2s;
     }
     .mode-tab.active {
-      background: var(--primary); border-color: var(--primary); color: #fff;
-      box-shadow: 0 6px 16px rgba(0,95,115,.22);
+      background: linear-gradient(135deg, #005F73, #0A9396); border-color: transparent; color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 95, 115, .24);
     }
     .mode-tab .cnt {
       font-size: 11px; padding: 2px 7px; border-radius: 999px;
-      background: rgba(0,0,0,.07); font-weight: 800;
+      background: rgba(128, 128, 128, .14); font-weight: 800;
     }
-    .mode-tab.active .cnt { background: rgba(255,255,255,.22); color: #fff; }
+    .mode-tab.active .cnt { background: rgba(255, 255, 255, .22); color: #fff; }
 
     .filters-bar {
-      padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 8px;
+      padding: 9px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 7px;
     }
     .chips-row {
       display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin;
-      padding: 2px 20px 4px 0;
+      padding: 2px 22px 4px 0;
       -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
       mask-image: linear-gradient(to right, #000 88%, transparent 100%);
     }
     .chips-row::-webkit-scrollbar { height: 4px; }
-    .chips-row::-webkit-scrollbar-thumb { background: rgba(0,95,115,.22); border-radius: 99px; }
+    .chips-row::-webkit-scrollbar-thumb { background: rgba(0, 95, 115, .24); border-radius: 99px; }
+
     .chip {
-      border: 1px solid var(--border); background: #fff; border-radius: 999px;
-      padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text);
+      border: 1px solid var(--border); background: var(--bg); border-radius: 999px;
+      padding: 5.5px 11.5px; font-size: 12px; font-weight: 600; color: var(--text);
       white-space: nowrap; cursor: pointer; font-family: inherit; transition: .15s;
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
     }
     .chip:hover { border-color: var(--primary-light); }
     .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
 
     .list-meta {
-      padding: 10px 16px 6px; font-size: 12px; font-weight: 600; color: var(--muted);
+      padding: 9px 16px 6px; font-size: 12px; font-weight: 600; color: var(--muted);
       display: flex; justify-content: space-between; align-items: center;
     }
+    .reset-region-link {
+      border: none; background: var(--primary-soft); color: var(--primary);
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      cursor: pointer; font-family: inherit; display: none;
+    }
+    .reset-region-link.show { display: inline-flex; align-items: center; gap: 4px; }
 
     .cards-list {
-      flex: 1; overflow-y: auto; padding: 6px 16px 24px;
-      display: flex; flex-direction: column; gap: 12px;
+      flex: 1; overflow-y: auto; padding: 6px 16px 26px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    body.view-grid .cards-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      align-content: start; gap: 16px; padding: 18px 28px 36px; max-width: 1440px; margin: 0 auto; width: 100%;
     }
 
     /* Place Card */
     .place-card {
-      flex-shrink: 0; min-height: 118px;
+      flex-shrink: 0; min-height: 116px;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      overflow: hidden; cursor: pointer; transition: .2s; display: flex; gap: 13px; padding: 11px;
+      overflow: hidden; cursor: pointer; transition: .2s; display: flex; gap: 12px; padding: 10px;
       box-shadow: var(--shadow-sm);
     }
+    body.view-grid .place-card { flex-direction: column; padding: 0; min-height: 280px; gap: 0; }
     .place-card:hover { transform: translateY(-2px); border-color: var(--primary-light); box-shadow: var(--shadow-md); }
-    .place-card.selected { border-color: var(--primary); background: #F7FCFC; box-shadow: 0 0 0 2px rgba(0,95,115,.18); }
+    .place-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
     .place-thumb {
-      width: 112px; height: 96px; border-radius: 13px; object-fit: cover; flex-shrink: 0;
+      width: 108px; height: 94px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
       background: var(--surface-alt);
     }
+    body.view-grid .place-thumb { width: 100%; height: 176px; border-radius: 0; }
     .place-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    body.view-grid .place-body { padding: 13px 15px 15px; }
     .place-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .cat-pill {
-      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #fff;
-      white-space: nowrap;
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #fff; white-space: nowrap;
     }
-    .like-pill { font-size: 11.5px; font-weight: 700; color: var(--terracotta); white-space: nowrap; }
+    .like-pill { font-size: 11px; font-weight: 700; color: var(--terracotta); white-space: nowrap; }
     .place-title {
-      font-size: 14.5px; font-weight: 800; color: var(--text); line-height: 1.3;
+      font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.28;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-      margin: 4px 0 2px;
+      margin: 3px 0 2px;
     }
-    .place-addr { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .place-addr { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Utility Card */
     .util-card {
-      flex-shrink: 0;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 13px; cursor: pointer; transition: .2s; box-shadow: var(--shadow-sm);
+      flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 13px; cursor: pointer; transition: .2s; box-shadow: var(--shadow-sm);
     }
     .util-card:hover { transform: translateY(-2px); border-color: var(--primary-light); box-shadow: var(--shadow-md); }
     .util-head { display: flex; gap: 11px; align-items: flex-start; }
     .util-ico {
-      width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-      font-size: 18px; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
     }
     .util-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-    .tag-free { background: #DCFCE7; color: #047857; }
+    .tag-free { background: rgba(16, 185, 129, 0.16); color: #059669; }
+    [data-theme="dark"] .tag-free { color: #34D399; }
     .tag-paid { background: var(--accent-soft); color: var(--accent-dark); }
     .tag-neutral { background: var(--surface-alt); color: var(--muted); }
 
-    /* ─── Map Container ─── */
-    .map-stage { flex: 1; position: relative; }
-    #map { width: 100%; height: 100%; }
+    /* ─── Pure Vector Uzbekistan Studio Canvas ─── */
+    .atlas-stage {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: var(--canvas-bg);
+      background-image:
+        radial-gradient(circle at 52% 48%, rgba(10, 147, 150, 0.13) 0%, transparent 62%),
+        radial-gradient(var(--canvas-dot) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 24px 24px;
+    }
+    #atlasSvg {
+      width: 100%; height: 100%; display: block; cursor: grab; user-select: none; touch-action: none;
+    }
+    #atlasSvg:active { cursor: grabbing; }
 
-    /* Floating Map Layer Controls */
+    /* SVG Region Styling */
+    .uz-region {
+      stroke: var(--region-stroke);
+      stroke-width: 1.4;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      transition: fill .22s ease, opacity .25s ease, filter .22s ease;
+    }
+    .uz-region:hover { fill: var(--region-hover) !important; filter: brightness(1.06); }
+    .uz-region.active { fill: var(--region-active) !important; stroke: #F5B041; stroke-width: 2.2; }
+    .uz-region.dimmed { opacity: 0.34; }
+
+    .region-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      fill: var(--region-label);
+      text-anchor: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      transition: opacity .22s ease;
+    }
+    [data-theme="dark"] .region-label { stroke: #06141A; }
+    .region-count-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* Animated Silk Road Journey Arc */
+    .journey-arc {
+      fill: none;
+      stroke: #E89600;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 8 7;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 2px 6px rgba(232, 150, 0, .45));
+      animation: dashFlow 22s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -400; } }
+
+    /* SVG Markers & Photo Bubbles */
+    .pin-node { cursor: pointer; transition: opacity .2s ease; }
+    .pin-ring { transition: transform .16s ease; }
+    .pin-node:hover .pin-ring { transform: scale(1.18); }
+
+    /* Top-Left Studio Title Watermark + Active Region Breadcrumb */
+    .atlas-badge {
+      position: absolute; top: 16px; left: 18px; z-index: 450; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .atlas-pill {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 800; color: var(--text);
+      box-shadow: var(--shadow-sm); width: fit-content;
+    }
+    .atlas-pill .dot-live {
+      width: 8px; height: 8px; border-radius: 50%; background: #10B981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, .22);
+    }
+
+    /* Floating Layer Pills (Top-Right) */
     .map-layers {
       position: absolute; top: 16px; right: 16px; z-index: 500;
-      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 720px;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 680px;
       transition: right .28s cubic-bezier(.22,1,.36,1);
     }
     .layer-btn {
-      background: rgba(255,255,255,0.94); backdrop-filter: blur(12px);
+      background: var(--surface-glass); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 7px 13px; font-size: 12px; font-weight: 700; color: var(--text);
+      padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--text);
       cursor: pointer; font-family: inherit; box-shadow: var(--shadow-sm);
       display: inline-flex; align-items: center; gap: 6px; transition: .18s;
     }
-    .layer-btn.off { opacity: 0.55; background: rgba(244,241,236,0.88); text-decoration: line-through; }
-    .layer-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .layer-btn:hover { border-color: var(--primary); }
+    .layer-btn.off { opacity: 0.45; text-decoration: line-through; }
+    .layer-dot { width: 8.5px; height: 8.5px; border-radius: 50%; }
 
+    /* Curated Silk Road Journeys Bar (Bottom-Center) */
+    .journey-bar {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 500;
+      display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+      background: var(--surface-glass); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); box-shadow: var(--shadow-md);
+      max-width: calc(100% - 140px); overflow-x: auto; scrollbar-width: none;
+    }
+    .journey-bar::-webkit-scrollbar { display: none; }
+    .journey-btn {
+      border: none; background: transparent; border-radius: 999px;
+      padding: 7px 14px; font-size: 12px; font-weight: 700; color: var(--muted);
+      cursor: pointer; font-family: inherit; white-space: nowrap; transition: .18s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .journey-btn:hover { color: var(--text); }
+    .journey-btn.active {
+      background: linear-gradient(135deg, #005F73, #0A9396); color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 95, 115, .28);
+    }
+    .journey-btn.gold.active {
+      background: linear-gradient(135deg, #D97706, #F59E0B); color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, .32);
+    }
+
+    /* Zoom & Reset Controls (Bottom-Right) */
     .map-actions {
-      position: absolute; bottom: 24px; right: 16px; z-index: 500;
-      display: flex; flex-direction: column; gap: 8px;
+      position: absolute; bottom: 20px; right: 16px; z-index: 500;
+      display: flex; flex-direction: column; gap: 7px;
       transition: right .28s cubic-bezier(.22,1,.36,1);
     }
+    .fab-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface-glass); backdrop-filter: blur(12px);
+      color: var(--text); font-size: 16px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow-md); display: grid; place-items: center; transition: .15s;
+    }
+    .fab-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     @media (min-width: 901px) {
       body.drawer-open .map-layers,
       body.drawer-open .map-actions { right: 476px; }
     }
-    .fab-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.96); color: var(--primary); font-size: 18px;
-      cursor: pointer; box-shadow: var(--shadow-md); display: grid; place-items: center; transition: .15s;
-    }
-    .fab-btn:hover { background: var(--primary); color: #fff; }
 
-    /* Custom Marker */
-    .custom-pin {
-      width: 34px; height: 34px; border-radius: 50% 50% 50% 4px;
-      transform: rotate(-45deg); border: 2.5px solid #fff;
-      box-shadow: 0 6px 16px rgba(0,0,0,.28); display: grid; place-items: center;
-      transition: transform .15s;
+    /* Floating Hover Card (Region / Place / Utility / Metro) */
+    .hover-hud {
+      position: fixed; z-index: 1300; pointer-events: none; opacity: 0;
+      transform: translate(-50%, calc(-100% - 14px));
+      transition: opacity .14s ease;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 8px 11px; box-shadow: var(--shadow-lg); max-width: 260px;
     }
-    .custom-pin span { transform: rotate(45deg); font-size: 14px; line-height: 1; }
-    .custom-pin:hover { transform: rotate(-45deg) scale(1.16); }
+    .hover-hud.show { opacity: 1; }
+    .hud-place { display: flex; align-items: center; gap: 10px; }
+    .hud-place img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: var(--surface-alt); }
+    .hud-title { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .hud-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
-    /* MarkerCluster custom teal theme */
-    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
-      background-color: rgba(0, 95, 115, 0.22) !important;
+    /* Utility Popover Card */
+    .util-popover {
+      position: fixed; z-index: 1250; display: none;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px; box-shadow: var(--shadow-lg); width: 280px;
     }
-    .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
-      background-color: var(--primary) !important; color: #fff !important;
-      font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800 !important;
+    .util-popover.open { display: block; }
+    .util-pop-close {
+      position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+      border: none; background: var(--surface-alt); color: var(--muted); cursor: pointer; font-size: 12px;
     }
 
     /* ─── Detail Slide-Over Drawer ─── */
@@ -265,21 +454,18 @@
     }
     .drawer.open { transform: translateX(0); }
     .drawer-scroll { flex: 1; overflow-y: auto; }
-    .drawer-hero { position: relative; height: 270px; background: #111; }
+    .drawer-hero { position: relative; height: 264px; background: #111; }
     .drawer-hero img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
     .drawer-close {
       position: absolute; top: 14px; left: 14px; width: 38px; height: 38px; border-radius: 50%;
-      border: none; background: rgba(255,255,255,.94); color: var(--text); font-size: 18px;
+      border: none; background: rgba(255,255,255,.94); color: #111; font-size: 18px;
       cursor: pointer; box-shadow: var(--shadow-md); display: grid; place-items: center;
     }
     .drawer-weather {
       position: absolute; top: 14px; right: 14px; padding: 7px 13px; border-radius: 999px;
-      background: rgba(255,255,255,.94); color: var(--text); font-size: 13px; font-weight: 800;
-      box-shadow: var(--shadow-md);
+      background: rgba(255,255,255,.94); color: #111; font-size: 13px; font-weight: 800; box-shadow: var(--shadow-md);
     }
-    .drawer-thumbs {
-      display: flex; gap: 8px; padding: 10px 18px 0; overflow-x: auto;
-    }
+    .drawer-thumbs { display: flex; gap: 8px; padding: 10px 18px 0; overflow-x: auto; }
     .drawer-thumbs img {
       width: 64px; height: 48px; border-radius: 10px; object-fit: cover; cursor: pointer;
       border: 2px solid transparent; opacity: .72; transition: .15s; flex-shrink: 0;
@@ -288,18 +474,13 @@
     .drawer-content { padding: 16px 20px 28px; }
     .drawer-title { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.2; margin-bottom: 6px; }
     .drawer-addr { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 16px; }
-
-    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-    .bento-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px;
-    }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
     .bento-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .bento-val { font-size: 13.5px; font-weight: 800; color: var(--text); margin-top: 2px; }
-
     .drawer-desc {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 15px; font-size: 14px; line-height: 1.65; color: var(--text); margin-bottom: 16px;
-      white-space: pre-line;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; font-size: 14px; line-height: 1.65; color: var(--text); margin-bottom: 16px; white-space: pre-line;
     }
     .source-link {
       display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
@@ -309,26 +490,24 @@
     .nearby-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
     .nearby-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: #fff; border: 1px solid var(--border); border-radius: 13px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
       padding: 10px 12px; margin-bottom: 8px; text-decoration: none; color: inherit;
     }
     .nearby-item:hover { border-color: var(--primary); }
-
     .drawer-footer {
-      padding: 14px 20px; background: #fff; border-top: 1px solid var(--border);
+      padding: 14px 20px; background: var(--surface); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     }
     .route-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      height: 44px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      text-decoration: none; transition: .15s;
+      height: 44px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; transition: .15s;
     }
-    .route-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .route-primary { background: linear-gradient(135deg, #005F73, #0A9396); color: #fff; }
     .route-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
 
     /* Lightbox */
     .lightbox {
-      position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 2000;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, .94); z-index: 2000;
       display: none; align-items: center; justify-content: center; padding: 24px;
     }
     .lightbox.open { display: flex; }
@@ -340,60 +519,70 @@
 
     /* Mobile Toggle */
     .mobile-toggle {
-      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1120;
-      background: var(--primary-dark); color: #fff; border: none; border-radius: 999px;
-      padding: 12px 22px; font-size: 13.5px; font-weight: 800; font-family: inherit;
+      display: none; position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 1120;
+      background: linear-gradient(135deg, #003D4A, #005F73); color: #fff; border: none; border-radius: 999px;
+      padding: 11px 20px; font-size: 13px; font-weight: 800; font-family: inherit;
       box-shadow: var(--shadow-lg); cursor: pointer;
     }
 
+    @media (max-width: 1080px) {
+      .view-switch { display: none; }
+    }
     @media (max-width: 900px) {
       .play-btn span { display: none; }
-      .play-btn { width: 38px; padding: 0; justify-content: center; }
+      .play-btn { width: 36px; padding: 0; justify-content: center; }
       .sidebar {
         position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0; width: 100%; min-width: 0;
-        transform: translateY(100%); transition: transform .28s ease; z-index: 1080;
+        transform: translateY(100%); z-index: 1080;
       }
       .sidebar.mobile-open { transform: translateY(0); }
-      .cards-list { padding-bottom: 92px; }
+      .cards-list { padding-bottom: 104px; }
       .drawer { width: 100%; }
-      .mobile-toggle { display: inline-flex; align-items: center; gap: 8px; }
+      .mobile-toggle { display: inline-flex; align-items: center; gap: 7px; }
+      .atlas-badge { display: none; }
       .map-layers { max-width: calc(100vw - 20px); top: 10px; right: 10px; }
+      .journey-bar { bottom: 14px; max-width: calc(100vw - 24px); }
+      .map-actions { bottom: 72px; right: 12px; }
     }
-
     @media (max-width: 680px) {
       :root { --topbar-h: 112px; }
-      .topbar {
-        flex-wrap: wrap; align-content: center; gap: 8px 10px; padding: 10px 14px;
-      }
+      .topbar { flex-wrap: wrap; align-content: center; gap: 8px 10px; padding: 10px 14px; }
       .brand-text span { display: none; }
-      .brand-text h1 { font-size: 15px; }
-      .brand-icon { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; }
+      .brand-text h1 { font-size: 14.5px; }
+      .brand-icon { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
       .topbar-right { order: 2; gap: 6px; }
-      .lang-btn { padding: 4px 8px; font-size: 11.5px; }
-      .play-btn { width: 34px; height: 34px; }
+      .lang-btn { padding: 4px 7px; font-size: 11px; }
+      .icon-pill, .play-btn { width: 33px; height: 33px; }
       .search-wrap { order: 3; flex: 1 0 100%; max-width: none; }
       .search-wrap input { height: 38px; font-size: 13px; }
     }
   </style>
 </head>
 <body>
-  <!-- Topbar -->
+  <!-- Top Header -->
   <header class="topbar">
-    <a class="brand" href="/">
+    <div class="brand" id="brandReset">
       <div class="brand-icon">🧭</div>
       <div class="brand-text">
         <h1>Discover Uzbekistan</h1>
-        <span id="liveStats">Yuklanmoqda...</span>
+        <span id="liveStats">Loading Uzbekistan Atlas...</span>
       </div>
-    </a>
+    </div>
 
     <div class="search-wrap">
       <span class="s-icon">🔍</span>
-      <input id="searchInput" type="search" placeholder="Joy, shahar, WC, bankomat qidiring..." autocomplete="off" />
-      <button id="clearSearch" class="s-clear" title="Tozalash">✕</button>
+      <input id="searchInput" type="search" placeholder="Joy, viloyat, WC, bankomat qidiring..." autocomplete="off" />
+      <button id="clearSearch" class="s-clear" title="Clear">✕</button>
+    </div>
+
+    <div class="view-switch" id="viewSwitch">
+      <button class="view-btn active" data-view="split">🗺 <span data-i18n="viewAtlas">Atlas</span></button>
+      <button class="view-btn" data-view="fullmap">✦ <span data-i18n="viewFull">Full Map</span></button>
+      <button class="view-btn" data-view="grid">⊞ <span data-i18n="viewGrid">Explore</span></button>
     </div>
 
     <div class="topbar-right">
+      <button class="icon-pill" id="themeBtn" title="Switch Light / Night Atlas">🌙</button>
       <div class="lang-switch">
         <button class="lang-btn active" data-lang="uz">UZ</button>
         <button class="lang-btn" data-lang="ru">RU</button>
@@ -407,7 +596,7 @@
 
   <!-- Main Workspace -->
   <div class="workspace">
-    <!-- Left Sidebar -->
+    <!-- Sidebar / Grid -->
     <aside class="sidebar" id="sidebar">
       <div class="mode-tabs">
         <button class="mode-tab active" data-mode="places">
@@ -426,16 +615,23 @@
       </div>
 
       <div class="list-meta">
-        <span id="showingCount">Yuklanmoqda...</span>
-        <span id="activeRegionLabel">O'zbekiston</span>
+        <span id="showingCount">...</span>
+        <button class="reset-region-link" id="resetRegionLink">✕ <span id="activeRegionLabel">O'zbekiston</span></button>
       </div>
 
       <div class="cards-list" id="cardsList"></div>
     </aside>
 
-    <!-- Interactive Map -->
-    <section class="map-stage">
-      <div id="map"></div>
+    <!-- Pure Vector 14-Region Uzbekistan Atlas -->
+    <section class="atlas-stage" id="atlasStage">
+      <svg id="atlasSvg" role="img" aria-label="Interactive 14-Region Vector Map of Uzbekistan"></svg>
+
+      <div class="atlas-badge">
+        <div class="atlas-pill" id="atlasBreadcrumb">
+          <span class="dot-live"></span>
+          <span id="breadcrumbText">🇺🇿 O'zbekiston · 14 viloyat</span>
+        </div>
+      </div>
 
       <div class="map-layers" id="mapLayers">
         <button class="layer-btn" data-layer="places"><span class="layer-dot" style="background:#005F73"></span> <span data-i18n="layerPlaces">Sayohat joylari</span></button>
@@ -445,15 +641,28 @@
         <button class="layer-btn" data-layer="pharmacy"><span class="layer-dot" style="background:#DC2626"></span> <span data-i18n="layerPharmacy">Dorixona</span></button>
       </div>
 
+      <div class="journey-bar" id="journeyBar">
+        <button class="journey-btn active" data-journey="all">✦ <span data-i18n="jAll">Barcha O'zbekiston</span></button>
+        <button class="journey-btn gold" data-journey="silkroad">🏛 <span data-i18n="jSilk">Ipak Yo'li Marshruti</span></button>
+        <button class="journey-btn" data-journey="alpine">⛰ <span data-i18n="jAlpine">Tog'lar & Tabiat</span></button>
+        <button class="journey-btn" data-journey="culture">🕌 <span data-i18n="jCulture">Tarix & Muzeylar</span></button>
+      </div>
+
       <div class="map-actions">
-        <button class="fab-btn" id="styleBtn" title="Switch map style (Street / OSM / Satellite)">🛰</button>
-        <button class="fab-btn" id="locateBtn" title="Mening joylashuvim">📍</button>
-        <button class="fab-btn" id="resetViewBtn" title="O'zbekiston xaritasi">🇺🇿</button>
+        <button class="fab-btn" id="zoomInBtn" title="Zoom in">+</button>
+        <button class="fab-btn" id="zoomOutBtn" title="Zoom out">−</button>
+        <button class="fab-btn" id="resetViewBtn" title="Full Uzbekistan">🇺🇿</button>
       </div>
     </section>
   </div>
 
   <button class="mobile-toggle" id="mobileToggle">📋 Ro'yxatni ko'rish</button>
+
+  <!-- Floating Hover Tooltip -->
+  <div class="hover-hud" id="hoverHud"></div>
+
+  <!-- Utility Click Popover -->
+  <div class="util-popover" id="utilPopover"></div>
 
   <!-- Detail Slide-Over Drawer -->
   <aside class="drawer" id="detailDrawer">
@@ -467,53 +676,61 @@
     <img id="lightboxImg" src="" alt="" />
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
   <script>
     const API = 'https://discover-api.diya.uz/api/v1';
 
     const I18N = {
       uz: {
+        viewAtlas: 'Atlas', viewFull: "To'liq xarita", viewGrid: 'Galereya',
         tabPlaces: 'Sayohat joylari', tabUtils: 'Foydali nuqtalar',
-        layerPlaces: 'Sayohat joylari', layerWc: 'WC · Tualet', layerMosque: 'Namozxona', layerAtm: 'Bankomat', layerPharmacy: 'Dorixona',
-        searchPh: 'Joy, shahar, WC, bankomat qidiring...', all: 'Barchasi', free: 'Bepul', paid: 'Pullik',
+        layerPlaces: 'Joylar', layerWc: 'WC · Tualet', layerMosque: 'Namozxona', layerAtm: 'Bankomat', layerPharmacy: 'Dorixona',
+        jAll: "Barcha O'zbekiston", jSilk: "Ipak Yo'li marshruti", jAlpine: "Tog'lar & Tabiat", jCulture: 'Tarix & Muzeylar',
+        searchPh: 'Joy, viloyat, WC, bankomat qidiring...', all: 'Barchasi', free: 'Bepul', paid: 'Pullik',
         open24: '24/7', found: 'ta obyekt', nearby: 'Yaqin atrofdagi qulayliklar (15 km)',
         weather: 'Ob-havo', price: 'Kirish / Narx', likes: 'Yoqtirganlar', category: "Yo'nalish",
         freeEntry: 'Erkin kirish', source: 'Manba', gmaps: 'Google Maps', ymaps: 'Yandex Maps',
         listBtn: "📋 Ro'yxatni ko'rish", mapBtn: "🗺 Xaritani ko'rish",
-        country: "O'zbekiston", statsPlaces: 'manzil', statsUtils: 'foydali nuqta',
+        country: "O'zbekiston · 14 viloyat", statsPlaces: 'manzil', statsUtils: 'foydali nuqta',
+        clickZoom: 'Viloyatni yaqinlashtirish uchun bosing',
       },
       ru: {
+        viewAtlas: 'Атлас', viewFull: 'Вся карта', viewGrid: 'Галерея',
         tabPlaces: 'Места отдыха', tabUtils: 'Полезные точки',
-        layerPlaces: 'Достопримечательности', layerWc: 'WC · Туалет', layerMosque: 'Молельная', layerAtm: 'Банкомат', layerPharmacy: 'Аптека',
-        searchPh: 'Поиск мест, городов, туалетов, банкоматов...', all: 'Все', free: 'Бесплатно', paid: 'Платно',
+        layerPlaces: 'Места', layerWc: 'WC · Туалет', layerMosque: 'Молельная', layerAtm: 'Банкомат', layerPharmacy: 'Аптека',
+        jAll: 'Весь Узбекистан', jSilk: 'Шёлковый путь', jAlpine: 'Горы и природа', jCulture: 'История и музеи',
+        searchPh: 'Поиск мест, областей, WC, банкоматов...', all: 'Все', free: 'Бесплатно', paid: 'Платно',
         open24: '24/7', found: 'объектов', nearby: 'Удобства рядом (15 км)',
         weather: 'Погода', price: 'Вход / Цена', likes: 'Нравится', category: 'Категория',
         freeEntry: 'Свободный вход', source: 'Источник', gmaps: 'Google Карты', ymaps: 'Яндекс Карты',
         listBtn: '📋 Список', mapBtn: '🗺 Карта',
-        country: 'Узбекистан', statsPlaces: 'мест', statsUtils: 'точек',
+        country: 'Узбекистан · 14 регионов', statsPlaces: 'мест', statsUtils: 'точек',
+        clickZoom: 'Нажмите, чтобы приблизить регион',
       },
       en: {
+        viewAtlas: 'Atlas', viewFull: 'Full Map', viewGrid: 'Explore',
         tabPlaces: 'Destinations', tabUtils: 'Essentials',
-        layerPlaces: 'Destinations', layerWc: 'WC · Restroom', layerMosque: 'Prayer room', layerAtm: 'ATM', layerPharmacy: 'Pharmacy',
-        searchPh: 'Search places, cities, restrooms, ATMs...', all: 'All', free: 'Free', paid: 'Paid',
+        layerPlaces: 'Places', layerWc: 'WC · Restroom', layerMosque: 'Prayer room', layerAtm: 'ATM', layerPharmacy: 'Pharmacy',
+        jAll: 'All Uzbekistan', jSilk: 'Silk Road Trail', jAlpine: 'Alpine & Nature', jCulture: 'Heritage & Museums',
+        searchPh: 'Search places, regions, restrooms, ATMs...', all: 'All', free: 'Free', paid: 'Paid',
         open24: '24/7', found: 'results', nearby: 'Nearby traveler essentials (15 km)',
         weather: 'Weather', price: 'Entry / Price', likes: 'Likes', category: 'Category',
         freeEntry: 'Free entry', source: 'Source', gmaps: 'Google Maps', ymaps: 'Yandex Maps',
         listBtn: '📋 Show list', mapBtn: '🗺 Show map',
-        country: 'Uzbekistan', statsPlaces: 'places', statsUtils: 'essentials',
+        country: 'Uzbekistan · 14 Regions', statsPlaces: 'places', statsUtils: 'essentials',
+        clickZoom: 'Click to explore region',
       },
     };
 
     const CATEGORIES = {
-      nature:     { uz: 'Tabiat',      ru: 'Природа',      en: 'Nature',     color: '#0E8A6D', icon: '🌿' },
-      mountain:   { uz: "Tog'lar",     ru: 'Горы',         en: 'Mountains',  color: '#2563EB', icon: '⛰️' },
-      historical: { uz: 'Tarixiy',     ru: 'Исторические', en: 'Historical', color: '#B45309', icon: '🏛️' },
-      park:       { uz: 'Parklar',     ru: 'Парки',        en: 'Parks',      color: '#15803D', icon: '🌳' },
-      museum:     { uz: 'Muzeylar',    ru: 'Музеи',        en: 'Museums',    color: '#7C3AED', icon: '🖼️' },
-      food:       { uz: 'Oshxona',     ru: 'Кухня',        en: 'Food',       color: '#DC2626', icon: '🍽️' },
-      religious:  { uz: 'Ziyoratgoh',  ru: 'Святыни',      en: 'Religious',  color: '#005F73', icon: '🕌' },
-      bazaar:     { uz: 'Bozorlar',    ru: 'Базары',       en: 'Bazaars',    color: '#D97706', icon: '🛍️' },
+      nature:     { uz: 'Tabiat',     ru: 'Природа',      en: 'Nature',     color: '#0E8A6D', icon: '🌿' },
+      mountain:   { uz: "Tog'lar",    ru: 'Горы',         en: 'Mountains',  color: '#2563EB', icon: '⛰️' },
+      historical: { uz: 'Tarixiy',    ru: 'Исторические', en: 'Historical', color: '#B45309', icon: '🏛️' },
+      park:       { uz: 'Parklar',    ru: 'Парки',        en: 'Parks',      color: '#15803D', icon: '🌳' },
+      museum:     { uz: 'Muzeylar',   ru: 'Музеи',        en: 'Museums',    color: '#7C3AED', icon: '🖼️' },
+      food:       { uz: 'Oshxona',    ru: 'Кухня',        en: 'Food',       color: '#DC2626', icon: '🍽️' },
+      religious:  { uz: 'Ziyoratgoh', ru: 'Святыни',      en: 'Religious',  color: '#005F73', icon: '🕌' },
+      bazaar:     { uz: 'Bozorlar',   ru: 'Базары',       en: 'Bazaars',    color: '#D97706', icon: '🛍️' },
     };
 
     const UTIL_KINDS = {
@@ -523,77 +740,70 @@
       pharmacy: { uz: 'Dorixona',    ru: 'Аптека',      en: 'Pharmacy',      color: '#DC2626', icon: '💊' },
     };
 
-    const REGIONS = ['Toshkent', 'Samarqand', 'Buxoro', 'Xorazm', 'Jizzax', "Farg'ona", 'Qashqadaryo', 'Surxondaryo', 'Navoiy', "Qoraqalpog'iston"];
+    // Classic Silk Road Heritage cities (lon, lat)
+    const SILK_ROAD_STOPS = [
+      { name: 'Toshkent',  coords: [69.2401, 41.2995] },
+      { name: 'Samarqand', coords: [66.9750, 39.6542] },
+      { name: 'Buxoro',    coords: [64.4286, 39.7747] },
+      { name: 'Xiva',      coords: [60.3639, 41.3775] },
+    ];
+
+    // Tashkent Metro Vector Lines (shown smoothly when zoomed into Tashkent)
+    const TASHKENT_METRO = [
+      {
+        name: 'Chilonzor', color: '#E11D48',
+        stations: [
+          ["Buyuk Ipak Yo'li", 69.3283, 41.3264], ['Pushkin', 69.3125, 41.3210],
+          ['Hamid Olimjon', 69.2951, 41.3175], ['Amir Temur Xiyoboni', 69.2825, 41.3126],
+          ['Mustaqillik Maydoni', 69.2712, 41.3144], ['Paxtakor', 69.2536, 41.3163],
+          ["Xalqlar Do'stligi", 69.2424, 41.3106], ['Novza', 69.2229, 41.2923],
+          ['Chilonzor', 69.2041, 41.2747], ['Olmazor', 69.1960, 41.2571],
+        ],
+      },
+      {
+        name: "O'zbekiston", color: '#2563EB',
+        stations: [
+          ['Beruniy', 69.2066, 41.3450], ['Chorsu', 69.2348, 41.3269],
+          ['Alisher Navoiy', 69.2543, 41.3199], ['Kosmonavtlar', 69.2636, 41.3052],
+          ['Oybek', 69.2735, 41.2981], ['Toshkent', 69.2856, 41.2917],
+          ["Do'stlik", 69.3227, 41.2939],
+        ],
+      },
+      {
+        name: 'Yunusobod', color: '#16A34A',
+        stations: [
+          ['Turkiston', 69.2951, 41.3818], ['Shahriston', 69.2884, 41.3532],
+          ['Minor', 69.2845, 41.3257], ['Yunus Rajabiy', 69.2828, 41.3121],
+          ["Ming O'rik", 69.2742, 41.2966],
+        ],
+      },
+    ];
 
     const state = {
       lang: 'uz',
       mode: 'places',
+      view: 'split',
+      journey: 'all',
+      geo: null,
       places: [],
       utilities: [],
+      regionIso: 'all',
       category: 'all',
       utilKind: 'all',
-      region: 'all',
       onlyFree: false,
       only247: false,
       query: '',
       layers: { places: true, wc: true, mosque: true, atm: true, pharmacy: true },
       selectedId: null,
+      transform: d3.zoomIdentity,
     };
 
-    // ─── Initialize Leaflet Map (Free No-Key Basemaps: Esri Street / OSM / Satellite) ───
-    const map = L.map('map', { zoomControl: false }).setView([41.2, 65.8], 6);
-    L.control.zoom({ position: 'bottomleft' }).addTo(map);
-
-    const BASEMAPS = [
-      {
-        id: 'street',
-        icon: '🗺',
-        title: 'Street Map',
-        layer: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles &copy; Esri &mdash; Discover Uzbekistan',
-          maxZoom: 19,
-        }),
-      },
-      {
-        id: 'osm',
-        icon: '🧭',
-        title: 'OpenStreetMap',
-        layer: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }),
-      },
-      {
-        id: 'satellite',
-        icon: '🛰',
-        title: 'Satellite HD',
-        layer: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Imagery &copy; Esri',
-          maxZoom: 19,
-        }),
-      },
-    ];
-    let basemapIdx = 0;
-    BASEMAPS[0].layer.addTo(map);
-    setTimeout(() => map.invalidateSize(), 250);
-
-    const clusterGroup = L.markerClusterGroup({
-      maxClusterRadius: 44,
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-    }).addTo(map);
-
-    function makePinIcon(color, emoji) {
-      return L.divIcon({
-        className: '',
-        html: `<div class="custom-pin" style="background:${color}"><span>${emoji}</span></div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 34],
-        popupAnchor: [0, -30],
-      });
-    }
-
-    function t(key) { return (I18N[state.lang] || I18N.uz)[key] || key; }
+    const t = k => (I18N[state.lang] || I18N.uz)[k] || k;
+    const escapeHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const isValidCoord = (lat, lon) => {
+      const la = Number(lat), lo = Number(lon);
+      return Number.isFinite(la) && Number.isFinite(lo) && la >= 36 && la <= 46 && lo >= 55 && lo <= 74;
+    };
 
     function localizedPlace(p) {
       const tr = (p.translations && p.translations[state.lang]) || {};
@@ -605,6 +815,12 @@
       };
     }
 
+    function formatUtilPrice(u) {
+      if (u.is_free) return t('free');
+      if (u.price_uzs) return `${Number(u.price_uzs).toLocaleString('ru-RU')} ${state.lang === 'en' ? 'UZS' : state.lang === 'ru' ? 'сум' : "so'm"}`;
+      return t('paid');
+    }
+
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371, rad = Math.PI / 180;
       const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
@@ -612,50 +828,104 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function formatUtilPrice(u) {
-      if (u.is_free) return t('free');
-      if (u.price_uzs) return `${Number(u.price_uzs).toLocaleString('ru-RU')} ${state.lang === 'en' ? 'UZS' : state.lang === 'ru' ? 'сум' : "so'm"}`;
-      return t('paid');
+    function getRegionName(iso) {
+      if (iso === 'all' || !state.geo) return t('country');
+      const f = state.geo.features.find(x => x.properties.iso === iso);
+      return f ? (f.properties[state.lang] || f.properties.uz) : iso;
     }
 
-    // ─── Load Live Data from DiscoverUzb API ───
-    async function loadAllData() {
-      try {
-        const [p1, p2, utils] = await Promise.all([
-          fetch(`${API}/posts?page=1&size=100`).then(r => r.json()),
-          fetch(`${API}/posts?page=2&size=100`).then(r => r.json()),
-          fetch(`${API}/utilities?limit=500`).then(r => r.json()).catch(() => []),
-        ]);
-        const merged = [...(p1.items || []), ...(p2.items || [])];
-        const seen = new Set();
-        state.places = merged.filter(p => {
-          if (seen.has(p.id)) return false;
-          seen.add(p.id);
-          return true;
-        });
-        state.utilities = Array.isArray(utils) ? utils : [];
-        document.getElementById('placesCount').textContent = state.places.length;
-        document.getElementById('utilsCount').textContent = state.utilities.length;
-        document.getElementById('liveStats').textContent =
-          `${state.places.length} manzil · ${state.utilities.length} foydali nuqta`;
-        renderAll();
-      } catch (e) {
-        document.getElementById('liveStats').textContent = 'API yuklanmadi';
-        console.error(e);
+    function assignRegionIso(lat, lon) {
+      if (!state.geo || !isValidCoord(lat, lon)) return null;
+      const pt = [Number(lon), Number(lat)];
+      for (const f of state.geo.features) {
+        if (d3.geoContains(f, pt)) return f.properties.iso;
       }
+      // Nearest centroid fallback for border coordinates
+      let bestIso = null, bestDist = Infinity;
+      for (const f of state.geo.features) {
+        const c = d3.geoCentroid(f);
+        const d = haversineKm(lat, lon, c[1], c[0]);
+        if (d < bestDist) { bestDist = d; bestIso = f.properties.iso; }
+      }
+      return bestIso;
     }
 
+    // ─── D3 Pure Vector Atlas Setup ───
+    const svg = d3.select('#atlasSvg');
+    const defs = svg.append('defs');
+
+    // Soft studio drop-shadow behind Uzbekistan silhouette
+    const dropShadow = defs.append('filter').attr('id', 'uzShadow').attr('x', '-15%').attr('y', '-15%').attr('width', '130%').attr('height', '130%');
+    dropShadow.append('feDropShadow').attr('dx', 0).attr('dy', 10).attr('stdDeviation', 12).attr('flood-color', '#003D4A').attr('flood-opacity', 0.18);
+
+    // Circular clipPath for photo bubble pins
+    defs.append('clipPath').attr('id', 'pinCircleClip').attr('clipPathUnits', 'objectBoundingBox')
+      .append('circle').attr('cx', 0.5).attr('cy', 0.5).attr('r', 0.5);
+
+    const gRoot = svg.append('g').attr('class', 'atlas-root');
+    const gCountry = gRoot.append('g').attr('filter', 'url(#uzShadow)');
+    const gRegions = gCountry.append('g').attr('class', 'regions-layer');
+    const gMetro = gRoot.append('g').attr('class', 'metro-layer').style('opacity', 0).style('pointer-events', 'none');
+    const gJourney = gRoot.append('g').attr('class', 'journey-layer');
+    const gLabels = gRoot.append('g').attr('class', 'labels-layer');
+    const gPins = gRoot.append('g').attr('class', 'pins-layer');
+
+    let projection = d3.geoMercator();
+    let pathGen = d3.geoPath().projection(projection);
+    let stageW = 900, stageH = 650;
+
+    const zoom = d3.zoom()
+      .scaleExtent([1, 24])
+      .on('zoom', (ev) => {
+        state.transform = ev.transform;
+        gRoot.attr('transform', ev.transform);
+        updateZoomAdaptiveElements();
+      });
+
+    svg.call(zoom);
+    svg.on('click', (ev) => {
+      if (ev.target.id === 'atlasSvg') {
+        closeUtilPopover();
+        if (state.regionIso !== 'all') resetAtlasView();
+      }
+    });
+
+    function fitProjection() {
+      const stage = document.getElementById('atlasStage');
+      if (!stage || !state.geo) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width < 50 || rect.height < 50) return;
+      stageW = rect.width;
+      stageH = rect.height;
+      svg.attr('viewBox', `0 0 ${stageW} ${stageH}`);
+      const padX = Math.max(36, stageW * 0.06);
+      const padTop = 76;
+      const padBot = 86;
+      projection.fitExtent([[padX, padTop], [stageW - padX, stageH - padBot]], state.geo);
+      pathGen = d3.geoPath().projection(projection);
+      renderVectorMap();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (state.view !== 'grid') fitProjection();
+      }).observe(document.getElementById('atlasStage'));
+    }
+
+    // ─── Filtering ───
     function getFilteredPlaces() {
       const q = state.query.toLowerCase();
       return state.places.filter(p => {
+        if (state.regionIso !== 'all' && p._iso !== state.regionIso) return false;
         if (state.category !== 'all' && (p.type || '').toLowerCase() !== state.category) return false;
-        const loc = localizedPlace(p);
-        const hay = `${loc.name} ${loc.address} ${p.place_name} ${p.address}`.toLowerCase();
-        if (state.region !== 'all') {
-          const norm = s => s.toLowerCase().replace(/['‘’`ʻ]/g, '');
-          if (!norm(hay).includes(norm(state.region).slice(0, 5))) return false;
+        if (state.journey === 'alpine' && !['mountain', 'nature', 'park'].includes((p.type || '').toLowerCase())) return false;
+        if (state.journey === 'culture' && !['historical', 'museum', 'religious', 'bazaar'].includes((p.type || '').toLowerCase())) return false;
+        if (state.journey === 'silkroad' && !['UZ-TK', 'UZ-TO', 'UZ-SA', 'UZ-BU', 'UZ-XO'].includes(p._iso)) return false;
+        if (q) {
+          const loc = localizedPlace(p);
+          const hay = `${loc.name} ${loc.address} ${p.place_name} ${p.address} ${getRegionName(p._iso)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
-        if (q && !hay.includes(q)) return false;
         return true;
       });
     }
@@ -663,16 +933,379 @@
     function getFilteredUtilities() {
       const q = state.query.toLowerCase();
       return state.utilities.filter(u => {
+        if (state.regionIso !== 'all' && u._iso !== state.regionIso) return false;
         if (state.utilKind !== 'all' && u.kind !== state.utilKind) return false;
         if (state.onlyFree && !u.is_free) return false;
         if (state.only247 && !u.is_24_7) return false;
-        const hay = `${u.name} ${u.address} ${u.region} ${u.notes}`.toLowerCase();
-        if (state.region !== 'all' && !hay.includes(state.region.toLowerCase().slice(0, 5))) return false;
-        if (q && !hay.includes(q)) return false;
+        if (q) {
+          const hay = `${u.name} ${u.address} ${u.region} ${u.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
     }
 
+    // ─── Hover HUD Helpers ───
+    const hoverHud = document.getElementById('hoverHud');
+    function showHud(ev, html) {
+      hoverHud.innerHTML = html;
+      hoverHud.style.left = `${Math.min(window.innerWidth - 140, Math.max(140, ev.clientX))}px`;
+      hoverHud.style.top = `${Math.max(90, ev.clientY)}px`;
+      hoverHud.classList.add('show');
+    }
+    function hideHud() { hoverHud.classList.remove('show'); }
+
+    // ─── Render Uzbekistan 14 Regions + Metro + Silk Road Arc ───
+    function renderVectorMap() {
+      if (!state.geo) return;
+
+      const placeCounts = {};
+      const utilCounts = {};
+      state.places.forEach(p => { if (p._iso) placeCounts[p._iso] = (placeCounts[p._iso] || 0) + 1; });
+      state.utilities.forEach(u => { if (u._iso) utilCounts[u._iso] = (utilCounts[u._iso] || 0) + 1; });
+
+      // 14 Regions Polygons
+      const regions = gRegions.selectAll('path.uz-region').data(state.geo.features, d => d.properties.iso);
+      regions.join('path')
+        .attr('class', d => {
+          let cls = 'uz-region';
+          if (state.regionIso !== 'all') cls += d.properties.iso === state.regionIso ? ' active' : ' dimmed';
+          return cls;
+        })
+        .attr('d', pathGen)
+        .style('fill', d => {
+          const c = placeCounts[d.properties.iso] || 0;
+          if (c >= 12) return 'var(--region-rich)';
+          if (c >= 4) return 'var(--region-mid)';
+          return 'var(--region-base)';
+        })
+        .on('mousemove', (ev, d) => {
+          const iso = d.properties.iso;
+          const pc = placeCounts[iso] || 0;
+          const uc = utilCounts[iso] || 0;
+          showHud(ev, `
+            <div class="hud-title">${escapeHtml(d.properties[state.lang] || d.properties.uz)}</div>
+            <div class="hud-sub">🏔 ${pc} ${t('statsPlaces')} · 🚻 ${uc} ${t('statsUtils')}</div>
+            <div class="hud-sub" style="color:var(--primary);margin-top:3px">${t('clickZoom')}</div>
+          `);
+        })
+        .on('mouseleave', hideHud)
+        .on('click', (ev, d) => {
+          ev.stopPropagation();
+          closeUtilPopover();
+          if (state.regionIso === d.properties.iso) resetAtlasView();
+          else focusRegion(d);
+        });
+
+      // Region Labels
+      const labels = gLabels.selectAll('g.reg-lbl').data(state.geo.features, d => d.properties.iso);
+      const lblEnter = labels.enter().append('g').attr('class', 'reg-lbl');
+      lblEnter.append('text').attr('class', 'region-label');
+
+      gLabels.selectAll('g.reg-lbl')
+        .attr('transform', d => {
+          const [cx, cy] = pathGen.centroid(d);
+          return `translate(${cx},${cy})`;
+        })
+        .select('text')
+        .text(d => d.properties[state.lang] || d.properties.uz);
+
+      // Tashkent Metro Vector Overlay (visible when zoomed into Tashkent)
+      gMetro.selectAll('*').remove();
+      const lineGen = d3.line().x(d => projection([d[1], d[2]])[0]).y(d => projection([d[1], d[2]])[1]);
+      TASHKENT_METRO.forEach(line => {
+        gMetro.append('path')
+          .datum(line.stations)
+          .attr('d', lineGen)
+          .attr('fill', 'none')
+          .attr('stroke', line.color)
+          .attr('stroke-width', 3)
+          .attr('stroke-linecap', 'round')
+          .attr('vector-effect', 'non-scaling-stroke')
+          .attr('opacity', 0.88);
+        line.stations.forEach(([stName, lon, lat]) => {
+          const [sx, sy] = projection([lon, lat]);
+          gMetro.append('circle')
+            .attr('class', 'metro-dot')
+            .attr('cx', sx).attr('cy', sy).attr('r', 4)
+            .attr('fill', line.color).attr('stroke', '#fff').attr('stroke-width', 1.6)
+            .attr('vector-effect', 'non-scaling-stroke')
+            .style('cursor', 'pointer')
+            .on('mousemove', (ev) => showHud(ev, `<div class="hud-title">🚇 ${escapeHtml(stName)}</div><div class="hud-sub">${line.name} Metro</div>`))
+            .on('mouseleave', hideHud);
+        });
+      });
+
+      // Silk Road Golden Journey Arcs
+      gJourney.selectAll('*').remove();
+      if (state.journey === 'silkroad') {
+        const pts = SILK_ROAD_STOPS.map(s => projection(s.coords));
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 26;
+          gJourney.append('path')
+            .attr('class', 'journey-arc')
+            .attr('d', `M${x1},${y1} Q${mx},${my} ${x2},${y2}`);
+        }
+        SILK_ROAD_STOPS.forEach((s, i) => {
+          const [x, y] = pts[i];
+          const g = gJourney.append('g').attr('class', 'silk-stop').attr('data-x', x).attr('data-y', y);
+          g.append('circle').attr('r', 6).attr('fill', '#F59E0B').attr('stroke', '#fff').attr('stroke-width', 2);
+        });
+      }
+
+      renderMapPins();
+      updateZoomAdaptiveElements();
+    }
+
+    // ─── Smart Screen-Space Clusterer + Floating Photo-Bubble Pins ───
+    function renderMapPins() {
+      if (!state.geo) return;
+      gPins.selectAll('*').remove();
+
+      const k = state.transform.k || 1;
+      const cellPx = k < 1.8 ? 44 : k < 3.5 ? 34 : k < 6 ? 22 : 0; // Burst all clusters cleanly on zoom
+
+      const rawItems = [];
+      if (state.layers.places) {
+        const places = state.mode === 'places' ? getFilteredPlaces() : state.places.filter(p => state.regionIso === 'all' || p._iso === state.regionIso);
+        places.forEach(p => {
+          if (!isValidCoord(p.lat, p.lon)) return;
+          const [px, py] = projection([Number(p.lon), Number(p.lat)]);
+          rawItems.push({ type: 'place', data: p, x: px, y: py });
+        });
+      }
+
+      const utils = state.mode === 'utilities' ? getFilteredUtilities() : state.utilities.filter(u => state.regionIso === 'all' || u._iso === state.regionIso);
+      utils.forEach(u => {
+        if (!state.layers[u.kind] || !isValidCoord(u.lat, u.lon)) return;
+        const [px, py] = projection([Number(u.lon), Number(u.lat)]);
+        rawItems.push({ type: 'util', data: u, x: px, y: py });
+      });
+
+      // Cluster in screen pixels
+      const clusters = [];
+      if (cellPx > 0) {
+        const grid = new Map();
+        rawItems.forEach(item => {
+          const sx = item.x * k + state.transform.x;
+          const sy = item.y * k + state.transform.y;
+          const key = `${Math.floor(sx / cellPx)}:${Math.floor(sy / cellPx)}`;
+          let bucket = grid.get(key);
+          if (!bucket) { bucket = []; grid.set(key, bucket); }
+          bucket.push(item);
+        });
+        grid.forEach(bucket => {
+          if (bucket.length === 1) {
+            clusters.push({ single: true, item: bucket[0] });
+          } else {
+            const avgX = bucket.reduce((s, b) => s + b.x, 0) / bucket.length;
+            const avgY = bucket.reduce((s, b) => s + b.y, 0) / bucket.length;
+            const firstPlace = bucket.find(b => b.type === 'place');
+            clusters.push({ single: false, items: bucket, x: avgX, y: avgY, cover: firstPlace?.data?.images?.[0] || '' });
+          }
+        });
+      } else {
+        rawItems.forEach(item => clusters.push({ single: true, item }));
+      }
+
+      const inv = 1 / k;
+
+      clusters.forEach(cl => {
+        if (!cl.single) {
+          const g = gPins.append('g')
+            .attr('class', 'pin-node')
+            .attr('data-x', cl.x).attr('data-y', cl.y)
+            .attr('transform', `translate(${cl.x},${cl.y}) scale(${inv})`)
+            .on('mousemove', (ev) => {
+              const pCnt = cl.items.filter(i => i.type === 'place').length;
+              const uCnt = cl.items.length - pCnt;
+              showHud(ev, `
+                <div class="hud-title">${cl.items.length} ${t('found')}</div>
+                <div class="hud-sub">${pCnt ? `🏔 ${pCnt}` : ''} ${uCnt ? `· 🚻 ${uCnt}` : ''}</div>
+              `);
+            })
+            .on('mouseleave', hideHud)
+            .on('click', (ev) => {
+              ev.stopPropagation();
+              hideHud();
+              zoomToPoint(cl.x, cl.y, Math.min(18, k * 2.5));
+            });
+
+          const ring = g.append('g').attr('class', 'pin-ring');
+          ring.append('circle').attr('r', 20).attr('fill', 'rgba(0,95,115,0.22)');
+          ring.append('circle').attr('r', 15).attr('fill', '#005F73').attr('stroke', '#fff').attr('stroke-width', 2.4);
+          ring.append('text')
+            .attr('text-anchor', 'middle').attr('dy', '0.36em')
+            .attr('fill', '#fff').attr('font-size', '11.5px').attr('font-weight', '800')
+            .text(cl.items.length);
+          return;
+        }
+
+        const it = cl.item;
+        if (it.type === 'place') {
+          const p = it.data;
+          const cat = CATEGORIES[(p.type || '').toLowerCase()] || { color: '#005F73', icon: '📍', uz: p.type, ru: p.type, en: p.type };
+          const loc = localizedPlace(p);
+          const img = (p.images && p.images[0]) || '';
+          const isSel = state.selectedId === p.id;
+
+          const g = gPins.append('g')
+            .attr('class', 'pin-node')
+            .attr('data-x', it.x).attr('data-y', it.y)
+            .attr('transform', `translate(${it.x},${it.y}) scale(${inv})`)
+            .on('mousemove', (ev) => {
+              showHud(ev, `
+                <div class="hud-place">
+                  ${img ? `<img src="${img}" alt="" />` : ''}
+                  <div>
+                    <div class="hud-title">${escapeHtml(loc.name)}</div>
+                    <div class="hud-sub">${cat.icon} ${cat[state.lang]} · ${escapeHtml(getRegionName(p._iso))}</div>
+                  </div>
+                </div>
+              `);
+            })
+            .on('mouseleave', hideHud)
+            .on('click', (ev) => {
+              ev.stopPropagation();
+              hideHud();
+              selectPlace(p);
+            });
+
+          const ring = g.append('g').attr('class', 'pin-ring');
+          const r = isSel ? 20 : 16;
+          if (isSel) ring.append('circle').attr('r', 26).attr('fill', 'rgba(232,150,0,0.30)');
+          ring.append('circle').attr('r', r + 2.5).attr('fill', isSel ? '#F59E0B' : cat.color).attr('stroke', '#fff').attr('stroke-width', 2);
+          if (img) {
+            ring.append('image')
+              .attr('href', img)
+              .attr('x', -r).attr('y', -r).attr('width', r * 2).attr('height', r * 2)
+              .attr('preserveAspectRatio', 'xMidYMid slice')
+              .attr('clip-path', 'url(#pinCircleClip)');
+          } else {
+            ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '13px').text(cat.icon);
+          }
+        } else {
+          const u = it.data;
+          const meta = UTIL_KINDS[u.kind] || UTIL_KINDS.wc;
+          const g = gPins.append('g')
+            .attr('class', 'pin-node')
+            .attr('data-x', it.x).attr('data-y', it.y)
+            .attr('transform', `translate(${it.x},${it.y}) scale(${inv})`)
+            .on('mousemove', (ev) => {
+              showHud(ev, `
+                <div class="hud-title">${meta.icon} ${escapeHtml(u.name)}</div>
+                <div class="hud-sub">${formatUtilPrice(u)} · ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</div>
+              `);
+            })
+            .on('mouseleave', hideHud)
+            .on('click', (ev) => {
+              ev.stopPropagation();
+              hideHud();
+              openUtilPopover(ev, u);
+            });
+
+          const ring = g.append('g').attr('class', 'pin-ring');
+          ring.append('circle').attr('r', 12.5).attr('fill', meta.color).attr('stroke', '#fff').attr('stroke-width', 2);
+          ring.append('text').attr('text-anchor', 'middle').attr('dy', '0.36em').attr('font-size', '11px').text(meta.icon);
+        }
+      });
+    }
+
+    let lastClusterBucket = -1;
+    function updateZoomAdaptiveElements() {
+      const k = state.transform.k || 1;
+      const inv = 1 / k;
+
+      // Scale region labels cleanly inversely so text never blows up
+      gLabels.selectAll('text.region-label')
+        .style('font-size', `${Math.max(8.5, Math.min(13, 11.5 / Math.pow(k, 0.72)))}px`)
+        .style('opacity', k > 6 ? 0.45 : 0.92);
+
+      // Keep silk road stop dots crisp
+      gJourney.selectAll('g.silk-stop').each(function() {
+        const el = d3.select(this);
+        el.attr('transform', `translate(${el.attr('data-x')},${el.attr('data-y')}) scale(${inv})`);
+      });
+
+      // Reveal Tashkent Metro cleanly when zoomed in
+      const showMetro = k >= 3.2;
+      gMetro.style('opacity', showMetro ? 1 : 0).style('pointer-events', showMetro ? 'auto' : 'none');
+
+      // Re-cluster only when crossing zoom thresholds, otherwise just smoothly rescale existing pins!
+      const bucket = k < 1.8 ? 0 : k < 3.5 ? 1 : k < 6 ? 2 : 3;
+      if (bucket !== lastClusterBucket) {
+        lastClusterBucket = bucket;
+        renderMapPins();
+      } else {
+        gPins.selectAll('g.pin-node').each(function() {
+          const el = d3.select(this);
+          el.attr('transform', `translate(${el.attr('data-x')},${el.attr('data-y')}) scale(${inv})`);
+        });
+      }
+    }
+
+    function zoomToPoint(x, y, targetK) {
+      const tx = stageW / 2 - x * targetK;
+      const ty = stageH / 2 - y * targetK;
+      svg.transition().duration(680).ease(d3.easeCubicOut)
+        .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(targetK));
+    }
+
+    function focusRegion(feature) {
+      state.regionIso = feature.properties.iso;
+      const [[x0, y0], [x1, y1]] = pathGen.bounds(feature);
+      const dx = Math.max(20, x1 - x0);
+      const dy = Math.max(20, y1 - y0);
+      const cx = (x0 + x1) / 2;
+      const cy = (y0 + y1) / 2;
+      const scale = Math.max(1.6, Math.min(14, 0.72 / Math.max(dx / stageW, dy / stageH)));
+      const tx = stageW / 2 - scale * cx;
+      const ty = stageH / 2 - scale * cy;
+
+      renderAll();
+      svg.transition().duration(750).ease(d3.easeCubicOut)
+        .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+    }
+
+    function resetAtlasView() {
+      state.regionIso = 'all';
+      closeUtilPopover();
+      renderAll();
+      svg.transition().duration(650).ease(d3.easeCubicOut)
+        .call(zoom.transform, d3.zoomIdentity);
+    }
+
+    // ─── Utility Popover ───
+    const utilPop = document.getElementById('utilPopover');
+    function openUtilPopover(ev, u) {
+      const meta = UTIL_KINDS[u.kind] || UTIL_KINDS.wc;
+      utilPop.innerHTML = `
+        <button class="util-pop-close" onclick="closeUtilPopover()">✕</button>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-right:24px">
+          <div class="util-ico" style="background:${meta.color}1F;color:${meta.color}">${meta.icon}</div>
+          <div style="font-weight:800;font-size:14px;line-height:1.25">${escapeHtml(u.name)}</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">📍 ${escapeHtml(u.address || u.region)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+          <span class="tag ${u.is_free ? 'tag-free' : 'tag-paid'}">${formatUtilPrice(u)}</span>
+          <span class="tag tag-neutral">⏰ ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</span>
+        </div>
+        ${u.notes ? `<div style="font-size:12px;color:var(--text);margin-bottom:12px;line-height:1.45">${escapeHtml(u.notes)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <a class="route-btn route-primary" style="height:36px;font-size:12px" href="https://maps.google.com/?q=${u.lat},${u.lon}" target="_blank" rel="noopener">🗺 ${t('gmaps')}</a>
+          <a class="route-btn route-secondary" style="height:36px;font-size:12px" href="https://yandex.uz/maps/?pt=${u.lon},${u.lat}&z=16&l=map" target="_blank" rel="noopener">🧭 ${t('ymaps')}</a>
+        </div>
+      `;
+      const x = Math.min(window.innerWidth - 300, Math.max(16, (ev?.clientX || stageW / 2) - 140));
+      const y = Math.min(window.innerHeight - 240, Math.max(84, (ev?.clientY || stageH / 2) - 40));
+      utilPop.style.left = `${x}px`;
+      utilPop.style.top = `${y}px`;
+      utilPop.classList.add('open');
+    }
+    window.closeUtilPopover = () => utilPop.classList.remove('open');
+
+    // ─── Sidebar Filters & Cards ───
     function renderFilters() {
       const pEl = document.getElementById('primaryFilters');
       const sEl = document.getElementById('secondaryFilters');
@@ -685,12 +1318,6 @@
         pEl.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
           state.category = b.dataset.cat; renderAll();
         });
-
-        sEl.innerHTML = `<button class="chip ${state.region === 'all' ? 'active' : ''}" data-reg="all">🇺🇿 ${t('all')}</button>` +
-          REGIONS.map(r => `<button class="chip ${state.region === r ? 'active' : ''}" data-reg="${r}">${r}</button>`).join('');
-        sEl.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
-          state.region = b.dataset.reg; renderAll();
-        });
       } else {
         pEl.innerHTML = `<button class="chip ${state.utilKind === 'all' ? 'active' : ''}" data-uk="all">${t('all')}</button>` +
           Object.entries(UTIL_KINDS).map(([slug, u]) =>
@@ -699,23 +1326,39 @@
         pEl.querySelectorAll('[data-uk]').forEach(b => b.onclick = () => {
           state.utilKind = b.dataset.uk; renderAll();
         });
-
-        sEl.innerHTML =
-          `<button class="chip ${state.onlyFree ? 'active' : ''}" id="chipFree">💚 ${t('free')}</button>` +
-          `<button class="chip ${state.only247 ? 'active' : ''}" id="chip247">⏰ ${t('open24')}</button>` +
-          `<button class="chip ${state.region === 'all' ? 'active' : ''}" data-reg="all">🇺🇿 ${t('all')}</button>` +
-          REGIONS.slice(0, 6).map(r => `<button class="chip ${state.region === r ? 'active' : ''}" data-reg="${r}">${r}</button>`).join('');
-        document.getElementById('chipFree').onclick = () => { state.onlyFree = !state.onlyFree; renderAll(); };
-        document.getElementById('chip247').onclick = () => { state.only247 = !state.only247; renderAll(); };
-        sEl.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => {
-          state.region = b.dataset.reg; renderAll();
-        });
       }
+
+      const regionFeatures = state.geo ? state.geo.features : [];
+      const extraUtilChips = state.mode === 'utilities'
+        ? `<button class="chip ${state.onlyFree ? 'active' : ''}" id="chipFree">💚 ${t('free')}</button>` +
+          `<button class="chip ${state.only247 ? 'active' : ''}" id="chip247">⏰ ${t('open24')}</button>`
+        : '';
+
+      sEl.innerHTML = extraUtilChips +
+        `<button class="chip ${state.regionIso === 'all' ? 'active' : ''}" data-iso="all">🇺🇿 ${t('all')}</button>` +
+        regionFeatures.map(f =>
+          `<button class="chip ${state.regionIso === f.properties.iso ? 'active' : ''}" data-iso="${f.properties.iso}">${escapeHtml(f.properties[state.lang] || f.properties.uz)}</button>`
+        ).join('');
+
+      const cf = document.getElementById('chipFree');
+      const c24 = document.getElementById('chip247');
+      if (cf) cf.onclick = () => { state.onlyFree = !state.onlyFree; renderAll(); };
+      if (c24) c24.onclick = () => { state.only247 = !state.only247; renderAll(); };
+
+      sEl.querySelectorAll('[data-iso]').forEach(b => b.onclick = () => {
+        const iso = b.dataset.iso;
+        if (iso === 'all') { resetAtlasView(); return; }
+        const feat = state.geo.features.find(f => f.properties.iso === iso);
+        if (feat) focusRegion(feat);
+      });
     }
 
     function renderSidebarList() {
       const list = document.getElementById('cardsList');
-      document.getElementById('activeRegionLabel').textContent = state.region === 'all' ? t('country') : state.region;
+      const resetLink = document.getElementById('resetRegionLink');
+      document.getElementById('activeRegionLabel').textContent = getRegionName(state.regionIso);
+      resetLink.classList.toggle('show', state.regionIso !== 'all');
+      document.getElementById('breadcrumbText').textContent = `🇺🇿 ${getRegionName(state.regionIso)}`;
 
       if (state.mode === 'places') {
         const items = getFilteredPlaces();
@@ -726,7 +1369,7 @@
           const img = (p.images && p.images[0]) || '';
           return `
             <div class="place-card ${state.selectedId === p.id ? 'selected' : ''}" data-place-id="${p.id}">
-              <img class="place-thumb" src="${img}" loading="lazy" alt="" onerror="this.style.display='none'" />
+              <img class="place-thumb" src="${img}" loading="lazy" alt="${escapeHtml(loc.name)}" onerror="this.style.opacity='0.25'" />
               <div class="place-body">
                 <div>
                   <div class="place-top">
@@ -735,7 +1378,7 @@
                   </div>
                   <div class="place-title">${escapeHtml(loc.name)}</div>
                 </div>
-                <div class="place-addr">📍 ${escapeHtml(loc.address)}</div>
+                <div class="place-addr">📍 ${escapeHtml(loc.address || getRegionName(p._iso))}</div>
               </div>
             </div>`;
         }).join('');
@@ -762,75 +1405,45 @@
               <div class="util-tags">
                 <span class="tag ${u.is_free ? 'tag-free' : 'tag-paid'}">${formatUtilPrice(u)}</span>
                 <span class="tag tag-neutral">⏰ ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</span>
-                <span class="tag tag-neutral">${escapeHtml(u.region)}</span>
+                <span class="tag tag-neutral">${escapeHtml(getRegionName(u._iso))}</span>
               </div>
             </div>`;
         }).join('');
         list.querySelectorAll('[data-util-id]').forEach(el => {
-          el.onclick = () => {
+          el.onclick = (ev) => {
             const u = state.utilities.find(x => x.id === el.dataset.utilId);
-            if (u) focusUtility(u);
+            if (u) focusUtility(u, ev);
           };
         });
       }
     }
 
-    function renderMapMarkers() {
-      clusterGroup.clearLayers();
-
-      if (state.layers.places) {
-        const items = state.mode === 'places' ? getFilteredPlaces() : state.places;
-        items.forEach(p => {
-          if (p.lat == null || p.lon == null || (p.lat === 0 && p.lon === 0)) return;
-          const cat = CATEGORIES[(p.type || '').toLowerCase()] || { color: '#005F73', icon: '📍' };
-          const loc = localizedPlace(p);
-          const m = L.marker([p.lat, p.lon], { icon: makePinIcon(cat.color, cat.icon) });
-          m.bindTooltip(loc.name, { direction: 'top', offset: [0, -28] });
-          m.on('click', () => selectPlace(p));
-          clusterGroup.addLayer(m);
-        });
-      }
-
-      const utils = state.mode === 'utilities' ? getFilteredUtilities() : state.utilities;
-      utils.forEach(u => {
-        if (!state.layers[u.kind]) return;
-        const meta = UTIL_KINDS[u.kind] || UTIL_KINDS.wc;
-        const m = L.marker([u.lat, u.lon], { icon: makePinIcon(meta.color, meta.icon) });
-        m.bindPopup(`
-          <div style="font-family:Plus Jakarta Sans,sans-serif;min-width:210px">
-            <div style="font-weight:800;font-size:14px;margin-bottom:4px">${meta.icon} ${escapeHtml(u.name)}</div>
-            <div style="font-size:12px;color:#6B7280;margin-bottom:8px">📍 ${escapeHtml(u.address || u.region)}</div>
-            <div style="display:flex;gap:6px;margin-bottom:8px">
-              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:${u.is_free ? '#DCFCE7;color:#047857' : '#FFF5E0;color:#CA7E00'}">${formatUtilPrice(u)}</span>
-              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#F4F1EC;color:#6B7280">${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</span>
-            </div>
-            ${u.notes ? `<div style="font-size:12px;color:#374151;margin-bottom:8px">${escapeHtml(u.notes)}</div>` : ''}
-            <a href="https://maps.google.com/?q=${u.lat},${u.lon}" target="_blank" rel="noopener"
-               style="display:inline-block;background:#005F73;color:#fff;padding:6px 12px;border-radius:99px;text-decoration:none;font-size:12px;font-weight:700">
-               🧭 ${t('gmaps')}
-            </a>
-          </div>
-        `);
-        clusterGroup.addLayer(m);
-      });
-    }
-
+    // ─── Place Selection + Detail Slide-Over Drawer ───
     async function selectPlace(p) {
       state.selectedId = p.id;
+      document.querySelectorAll('.place-card.selected').forEach(el => el.classList.remove('selected'));
+      const selEl = document.querySelector(`.place-card[data-place-id="${p.id}"]`);
+      if (selEl) selEl.classList.add('selected');
       closeMobileSidebar();
-      if (p.lat || p.lon) map.flyTo([p.lat, p.lon], 13, { duration: 0.9 });
+      closeUtilPopover();
+
+      if (state.geo && isValidCoord(p.lat, p.lon) && state.view !== 'grid') {
+        const [px, py] = projection([Number(p.lon), Number(p.lat)]);
+        zoomToPoint(px, py, Math.max(state.transform.k, 5.5));
+        renderMapPins();
+      }
 
       const loc = localizedPlace(p);
       const cat = CATEGORIES[(p.type || '').toLowerCase()] || { uz: p.type, ru: p.type, en: p.type, color: '#005F73', icon: '📍' };
       const imgs = (p.images && p.images.length) ? p.images : [];
 
       const nearby = state.utilities
+        .filter(u => isValidCoord(u.lat, u.lon) && isValidCoord(p.lat, p.lon))
         .map(u => ({ ...u, dist: haversineKm(p.lat, p.lon, u.lat, u.lon) }))
         .filter(u => u.dist <= 15)
         .sort((a, b) => a.dist - b.dist)
         .slice(0, 5);
 
-      const drawer = document.getElementById('detailDrawer');
       document.getElementById('drawerBody').innerHTML = `
         <div class="drawer-hero">
           <img id="heroImg" src="${imgs[0] || ''}" alt="${escapeHtml(loc.name)}" onclick="openLightbox(this.src)" />
@@ -843,7 +1456,7 @@
         <div class="drawer-content">
           <span class="cat-pill" style="background:${cat.color};display:inline-block;margin-bottom:8px">${cat.icon} ${cat[state.lang]}</span>
           <h2 class="drawer-title">${escapeHtml(loc.name)}</h2>
-          <div class="drawer-addr">📍 ${escapeHtml(loc.address)}</div>
+          <div class="drawer-addr">📍 ${escapeHtml(loc.address || getRegionName(p._iso))}</div>
 
           <div class="bento-grid">
             <div class="bento-card"><div class="bento-label">${t('weather')}</div><div class="bento-val" id="bentoWeather">...</div></div>
@@ -869,7 +1482,7 @@
                       <div class="util-ico" style="width:34px;height:34px;background:${um.color}1F;color:${um.color}">${um.icon}</div>
                       <div style="min-width:0">
                         <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.name)}</div>
-                        <div style="font-size:11.5px;color:#6B7280">${formatUtilPrice(u)} · ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</div>
+                        <div style="font-size:11.5px;color:var(--muted)">${formatUtilPrice(u)} · ${u.is_24_7 ? '24/7' : escapeHtml(u.opening_hours)}</div>
                       </div>
                     </div>
                     <span class="tag tag-neutral" style="flex-shrink:0">${dTxt}</span>
@@ -884,11 +1497,10 @@
         <a class="route-btn route-primary" href="https://maps.google.com/?q=${p.lat},${p.lon}" target="_blank" rel="noopener">🗺 ${t('gmaps')}</a>
         <a class="route-btn route-secondary" href="https://yandex.uz/maps/?pt=${p.lon},${p.lat}&z=15&l=map" target="_blank" rel="noopener">🧭 ${t('ymaps')}</a>
       `;
-      drawer.classList.add('open');
+      document.getElementById('detailDrawer').classList.add('open');
       document.body.classList.add('drawer-open');
 
-      // Live Weather
-      if (p.lat || p.lon) {
+      if (isValidCoord(p.lat, p.lon)) {
         try {
           const w = await fetch(`${API}/weather?lat=${p.lat}&lon=${p.lon}`).then(r => r.json());
           if (typeof w.temp === 'number') {
@@ -902,10 +1514,14 @@
       }
     }
 
-    function focusUtility(u) {
+    function focusUtility(u, ev) {
       closeMobileSidebar();
       closeDrawer();
-      map.flyTo([u.lat, u.lon], 15, { duration: 0.9 });
+      if (state.geo && isValidCoord(u.lat, u.lon)) {
+        const [px, py] = projection([Number(u.lon), Number(u.lat)]);
+        zoomToPoint(px, py, Math.max(state.transform.k, 7));
+        openUtilPopover(ev, u);
+      }
     }
 
     window.swapHero = (el, src) => {
@@ -924,10 +1540,6 @@
     };
     window.closeLightbox = () => document.getElementById('lightbox').classList.remove('open');
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
     function applyTranslations() {
       document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
       document.getElementById('searchInput').placeholder = t('searchPh');
@@ -943,10 +1555,67 @@
       applyTranslations();
       renderFilters();
       renderSidebarList();
-      renderMapMarkers();
+      renderVectorMap();
+    }
+
+    // ─── Load GeoJSON + Live DiscoverUzb Backend ───
+    async function boot() {
+      try {
+        const [geo, p1, p2, utils] = await Promise.all([
+          fetch('./uzbekistan.geojson').then(r => r.json()),
+          fetch(`${API}/posts?page=1&size=100`).then(r => r.json()),
+          fetch(`${API}/posts?page=2&size=100`).then(r => r.json()),
+          fetch(`${API}/utilities?limit=500`).then(r => r.json()).catch(() => []),
+        ]);
+
+        state.geo = geo;
+
+        const merged = [...(p1.items || []), ...(p2.items || [])];
+        const seen = new Set();
+        state.places = merged.filter(p => {
+          if (seen.has(p.id)) return false;
+          seen.add(p.id);
+          return true;
+        }).map(p => ({ ...p, _iso: assignRegionIso(p.lat, p.lon) }));
+
+        state.utilities = (Array.isArray(utils) ? utils : [])
+          .map(u => ({ ...u, _iso: assignRegionIso(u.lat, u.lon) }));
+
+        document.getElementById('placesCount').textContent = state.places.length;
+        document.getElementById('utilsCount').textContent = state.utilities.length;
+
+        fitProjection();
+        renderAll();
+      } catch (err) {
+        document.getElementById('liveStats').textContent = 'Connection error';
+        console.error(err);
+      }
     }
 
     // ─── Event Listeners ───
+    document.getElementById('brandReset').onclick = resetAtlasView;
+    document.getElementById('resetRegionLink').onclick = resetAtlasView;
+    document.getElementById('resetViewBtn').onclick = resetAtlasView;
+    document.getElementById('zoomInBtn').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.6);
+    document.getElementById('zoomOutBtn').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 0.625);
+
+    document.getElementById('themeBtn').onclick = () => {
+      const html = document.documentElement;
+      const dark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', dark ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+    };
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.body.classList.toggle('view-fullmap', state.view === 'fullmap');
+        document.body.classList.toggle('view-grid', state.view === 'grid');
+        if (state.view !== 'grid') setTimeout(fitProjection, 300);
+      };
+    });
+
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.onclick = () => {
         state.lang = btn.dataset.lang;
@@ -963,17 +1632,28 @@
       };
     });
 
+    document.querySelectorAll('.journey-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.journey = btn.dataset.journey;
+        document.querySelectorAll('.journey-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (state.journey === 'all') { state.category = 'all'; state.regionIso = 'all'; }
+        renderAll();
+      };
+    });
+
     const searchInput = document.getElementById('searchInput');
     const clearSearch = document.getElementById('clearSearch');
+    let searchTimer = null;
     searchInput.oninput = () => {
       state.query = searchInput.value.trim();
       clearSearch.style.display = state.query ? 'flex' : 'none';
-      renderSidebarList();
-      renderMapMarkers();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { renderSidebarList(); renderMapPins(); }, 140);
     };
     clearSearch.onclick = () => {
+      clearTimeout(searchTimer);
       searchInput.value = ''; state.query = ''; clearSearch.style.display = 'none';
-      renderSidebarList(); renderMapMarkers();
+      renderSidebarList(); renderMapPins();
     };
 
     document.querySelectorAll('.layer-btn').forEach(btn => {
@@ -981,29 +1661,9 @@
         const k = btn.dataset.layer;
         state.layers[k] = !state.layers[k];
         btn.classList.toggle('off', !state.layers[k]);
-        renderMapMarkers();
+        renderMapPins();
       };
     });
-
-    document.getElementById('styleBtn').onclick = () => {
-      map.removeLayer(BASEMAPS[basemapIdx].layer);
-      basemapIdx = (basemapIdx + 1) % BASEMAPS.length;
-      BASEMAPS[basemapIdx].layer.addTo(map);
-      const next = BASEMAPS[(basemapIdx + 1) % BASEMAPS.length];
-      document.getElementById('styleBtn').textContent = next.icon;
-      document.getElementById('styleBtn').title = `Switch to ${next.title}`;
-    };
-    document.getElementById('resetViewBtn').onclick = () => map.flyTo([41.2, 65.8], 6, { duration: 0.8 });
-    document.getElementById('locateBtn').onclick = () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(pos => {
-        const { latitude, longitude } = pos.coords;
-        map.flyTo([latitude, longitude], 14, { duration: 1 });
-        L.circleMarker([latitude, longitude], {
-          radius: 9, color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1,
-        }).addTo(map);
-      });
-    };
 
     function closeMobileSidebar() {
       document.getElementById('sidebar').classList.remove('mobile-open');
@@ -1015,7 +1675,11 @@
       document.getElementById('mobileToggle').textContent = sb.classList.contains('mobile-open') ? t('mapBtn') : t('listBtn');
     };
 
-    loadAllData();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeLightbox(); closeDrawer(); closeUtilPopover(); }
+    });
+
+    boot();
   </script>
 </body>
 </html>
