@@ -361,10 +361,15 @@
       pointer-events: none;
     }
 
-    /* Top-Left Studio Title Watermark + Active Region Breadcrumb */
+    /* Unified Top Map HUD Bar (Prevents Badge & Layer Tabs from Ever Overlapping) */
+    .atlas-hud-bar {
+      position: absolute; top: 14px; left: 16px; right: 16px; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px 12px; pointer-events: none;
+      transition: right .28s cubic-bezier(.22,1,.36,1);
+    }
     .atlas-badge {
-      position: absolute; top: 16px; left: 18px; z-index: 450; pointer-events: none;
-      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none; display: flex; align-items: center; flex-shrink: 0;
     }
     .atlas-pill {
       pointer-events: auto;
@@ -372,25 +377,25 @@
       background: var(--surface-glass); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 7px 14px; font-size: 12.5px; font-weight: 800; color: var(--text);
-      box-shadow: var(--shadow-sm); width: fit-content;
+      box-shadow: var(--shadow-sm); width: fit-content; white-space: nowrap;
     }
     .atlas-pill .dot-live {
       width: 8px; height: 8px; border-radius: 50%; background: #10B981;
       box-shadow: 0 0 0 4px rgba(16, 185, 129, .22);
     }
 
-    /* Floating Layer Pills (Top-Right) */
+    /* Floating Layer Pills (Top-Right inside HUD bar) */
     .map-layers {
-      position: absolute; top: 16px; right: 16px; z-index: 500;
-      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 680px;
-      transition: right .28s cubic-bezier(.22,1,.36,1);
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px;
+      margin-left: auto;
     }
     .layer-btn {
       background: var(--surface-glass); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--text);
+      padding: 6.5px 11.5px; font-size: 12px; font-weight: 700; color: var(--text);
       cursor: pointer; font-family: inherit; box-shadow: var(--shadow-sm);
-      display: inline-flex; align-items: center; gap: 6px; transition: .18s;
+      display: inline-flex; align-items: center; gap: 6px; transition: .18s; white-space: nowrap;
     }
     .layer-btn:hover { border-color: var(--primary); }
     .layer-btn.off { opacity: 0.45; text-decoration: line-through; }
@@ -399,10 +404,11 @@
     /* Curated Silk Road Journeys Bar (Bottom-Center) */
     .journey-bar {
       position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 500;
-      display: flex; gap: 6px; padding: 5px; border-radius: 999px;
+      display: flex; gap: 5px; padding: 5px; border-radius: 999px;
       background: var(--surface-glass); backdrop-filter: blur(18px);
       border: 1px solid var(--border); box-shadow: var(--shadow-md);
       max-width: calc(100% - 140px); overflow-x: auto; scrollbar-width: none;
+      transition: left .28s cubic-bezier(.22,1,.36,1), max-width .28s cubic-bezier(.22,1,.36,1);
     }
     .journey-bar::-webkit-scrollbar { display: none; }
     .journey-btn {
@@ -436,8 +442,12 @@
     .fab-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     @media (min-width: 901px) {
-      body.drawer-open .map-layers,
+      body.drawer-open .atlas-hud-bar,
       body.drawer-open .map-actions { right: 476px; }
+      body.drawer-open .journey-bar {
+        left: calc((100% - 460px) / 2);
+        max-width: calc(100% - 548px);
+      }
     }
 
     /* Floating Hover Card (Region / Place / Utility / Metro) */
@@ -546,12 +556,14 @@
       box-shadow: var(--shadow-lg); cursor: pointer;
     }
 
-    @media (max-width: 1080px) {
+    @media (max-width: 1180px) {
+      .play-btn span { display: none; }
+      .play-btn { width: 36px; padding: 0; justify-content: center; }
+    }
+    @media (max-width: 920px) {
       .view-switch { display: none; }
     }
     @media (max-width: 900px) {
-      .play-btn span { display: none; }
-      .play-btn { width: 36px; padding: 0; justify-content: center; }
       .sidebar {
         position: fixed; top: var(--topbar-h); left: 0; right: 0; bottom: 0; width: 100%; min-width: 0;
         transform: translateY(100%); z-index: 1080;
@@ -561,7 +573,7 @@
       .drawer { width: 100%; }
       .mobile-toggle { display: inline-flex; align-items: center; gap: 7px; }
       .atlas-badge { display: none; }
-      .map-layers { max-width: calc(100vw - 20px); top: 10px; right: 10px; }
+      .atlas-hud-bar { top: 10px; left: 10px; right: 10px; }
       .journey-bar { bottom: 14px; max-width: calc(100vw - 24px); }
       .map-actions { bottom: 72px; right: 12px; }
     }
@@ -647,21 +659,23 @@
     <section class="atlas-stage" id="atlasStage">
       <svg id="atlasSvg" role="img" aria-label="Interactive 14-Region Vector Map of Uzbekistan"></svg>
 
-      <div class="atlas-badge">
-        <div class="atlas-pill" id="atlasBreadcrumb">
-          <span class="dot-live"></span>
-          <span id="breadcrumbText">🇺🇿 O'zbekiston · 14 viloyat</span>
-          <span style="opacity:.45">·</span>
-          <span id="uzClock" style="font-variant-numeric:tabular-nums">🕒 --:--</span>
+      <div class="atlas-hud-bar">
+        <div class="atlas-badge">
+          <div class="atlas-pill" id="atlasBreadcrumb">
+            <span class="dot-live"></span>
+            <span id="breadcrumbText">🇺🇿 O'zbekiston · 14 viloyat</span>
+            <span style="opacity:.45">·</span>
+            <span id="uzClock" style="font-variant-numeric:tabular-nums">🕒 --:--</span>
+          </div>
         </div>
-      </div>
 
-      <div class="map-layers" id="mapLayers">
-        <button class="layer-btn" data-layer="places"><span class="layer-dot" style="background:#005F73"></span> <span data-i18n="layerPlaces">Sayohat joylari</span></button>
-        <button class="layer-btn" data-layer="wc"><span class="layer-dot" style="background:#0284C7"></span> <span data-i18n="layerWc">WC · Tualet</span></button>
-        <button class="layer-btn" data-layer="mosque"><span class="layer-dot" style="background:#0D9488"></span> <span data-i18n="layerMosque">Namozxona</span></button>
-        <button class="layer-btn" data-layer="atm"><span class="layer-dot" style="background:#D97706"></span> <span data-i18n="layerAtm">Bankomat</span></button>
-        <button class="layer-btn" data-layer="pharmacy"><span class="layer-dot" style="background:#DC2626"></span> <span data-i18n="layerPharmacy">Dorixona</span></button>
+        <div class="map-layers" id="mapLayers">
+          <button class="layer-btn" data-layer="places"><span class="layer-dot" style="background:#005F73"></span> <span data-i18n="layerPlaces">Sayohat joylari</span></button>
+          <button class="layer-btn" data-layer="wc"><span class="layer-dot" style="background:#0284C7"></span> <span data-i18n="layerWc">WC · Tualet</span></button>
+          <button class="layer-btn" data-layer="mosque"><span class="layer-dot" style="background:#0D9488"></span> <span data-i18n="layerMosque">Namozxona</span></button>
+          <button class="layer-btn" data-layer="atm"><span class="layer-dot" style="background:#D97706"></span> <span data-i18n="layerAtm">Bankomat</span></button>
+          <button class="layer-btn" data-layer="pharmacy"><span class="layer-dot" style="background:#DC2626"></span> <span data-i18n="layerPharmacy">Dorixona</span></button>
+        </div>
       </div>
 
       <div class="journey-bar" id="journeyBar">
@@ -1764,13 +1778,19 @@
     document.querySelectorAll('.view-btn').forEach(btn => {
       btn.onclick = () => {
         state.view = btn.dataset.view;
+        closeUtilPopover();
         document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
         document.body.classList.toggle('view-fullmap', state.view === 'fullmap');
         document.body.classList.toggle('view-grid', state.view === 'grid');
         if (state.view !== 'grid') {
           setTimeout(() => {
             fitProjection();
-            if (state.regionIso === 'all') svg.call(zoom.transform, d3.zoomIdentity);
+            if (state.regionIso === 'all') {
+              svg.call(zoom.transform, d3.zoomIdentity);
+            } else {
+              const feat = state.geo && state.geo.features.find(f => f.properties.iso === state.regionIso);
+              if (feat) focusRegion(feat);
+            }
           }, 320);
         }
       };
