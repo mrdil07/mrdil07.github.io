@@ -1258,9 +1258,12 @@
         el.attr('transform', `translate(${el.attr('data-x')},${el.attr('data-y')}) scale(${inv})`);
       });
 
-      // Reveal Tashkent Metro cleanly when zoomed in
+      // Reveal Tashkent Metro cleanly when zoomed in (keep station dots crisp 4.5px at any zoom!)
       const showMetro = k >= 3.0;
       gMetro.style('opacity', showMetro ? 1 : 0).style('pointer-events', showMetro ? 'auto' : 'none');
+      if (showMetro) {
+        gMetro.selectAll('circle.metro-dot').attr('r', Math.min(4.5, 4.5 / k));
+      }
 
       // Re-cluster on zoom bucket cross (and always cleanly on zoom end)
       if (!fromEnd) {
